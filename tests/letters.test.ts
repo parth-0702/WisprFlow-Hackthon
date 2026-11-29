@@ -1,0 +1,166 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { app } from '../server/app.ts';
+import {
+  buildLocalLetter,
+  categories,
+  emptyFacts,
+  letterSchema,
+  letterText,
+} from '../shared/letter.ts';
+test('all categories produce validated letters in all supported languages', () => {
+  for (const c of categories)
+    for (const language of ['en', 'hi', 'gu'] as const) {
+      const l = buildLocalLetter(c.id, language, {
+        senderName: 'Test Citizen',
+        senderDetails: 'Example College',
+        recipient: 'The Principal',
+        purpose: 'Permission to attend the event.',
+        dates: '30 November',
+      });
+      assert.ok(letterSchema.safeParse(l).success);
+      assert.equal(l.language, language);
+      assert.equal(l.missingFields.length, 0);
+      assert.ok(letterText(l).includes('30 November'));
+    }
+});
+test('missing facts remain visible placeholders and cause follow-up questions', () => {
+  const l = buildLocalLetter('permission', 'en', emptyFacts);
+  assert.deepEqual(l.missingFields, ['senderName', 'recipient', 'purpose']);
+  assert.equal(l.followUpQuestions.length, 3);
+  assert.match(l.signatureName, /\[/);
+  assert.doesNotMatch(letterText(l), /Example College/);
+});
+test('local templates preserve regional text and do not invent facts', () => {
+  const facts = {
+    ...emptyFacts,
+    senderName: 'પાર્થ',
+    recipient: 'આચાર્ય',
+    purpose: 'હેકાથોનમાં જવા માટે પરવાનગી જોઈએ.',
+    dates: '૩૦ નવેમ્બર',
+  };
+  const l = buildLocalLetter('permission', 'gu', facts);
+  assert.match(letterText(l), /હેકાથોનમાં જવા માટે પરવાનગી જોઈએ/);
+  assert.match(l.subject, /પરવાનગી/);
+  assert.equal(l.signatureName, 'પાર્થ');
+  assert.equal(l.missingFields.length, 0);
+});
+test('backend starts without keys and reports missing providers safely', async () => {
+  const oldGemini = process.env.GEMINI_API_KEY,
+    oldEleven = process.env.ELEVENLABS_API_KEY;
+  delete process.env.GEMINI_API_KEY;
+  delete process.env.ELEVENLABS_API_KEY;
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await new Promise<void>((r) => server.once('listening', r));
+    const address = server.address();
+    assert.ok(address && typeof address !== 'string');
+    const base = `http://127.0.0.1:${address.port}`;
+    const config = await fetch(`${base}/api/config`);
+    assert.deepEqual(await config.json(), { generation: false, transcription: false });
+    const generation = await fetch(`${base}/api/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    assert.equal(generation.status, 503);
+    assert.equal(generation.headers.get('cache-control'), 'no-store');
+    const transcription = await fetch(`${base}/api/transcribe`, { method: 'POST' });
+    assert.equal(transcription.status, 503);
+  } finally {
+    server.close();
+    if (oldGemini) process.env.GEMINI_API_KEY = oldGemini;
+    if (oldEleven) process.env.ELEVENLABS_API_KEY = oldEleven;
+  }
+});
+test('provider boundary validates output and handles quota, network and format errors', async (t) => {
+  const originalFetch = globalThis.fetch,
+    oldGemini = process.env.GEMINI_API_KEY,
+    oldEleven = process.env.ELEVENLABS_API_KEY;
+  process.env.GEMINI_API_KEY = 'test-key-not-a-secret';
+  process.env.ELEVENLABS_API_KEY = 'test-key-not-a-secret';
+  let upstream: () => Response = () => Response.json({});
+  globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
+    if (
+      String(input).startsWith('https://generativelanguage.googleapis.com') ||
+      String(input).startsWith('https://api.elevenlabs.io')
+    )
+      return Promise.resolve().then(upstream);
+    return originalFetch(input, init);
+  }) as typeof fetch;
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise<void>((r) => server.once('listening', r));
+  const address = server.address();
+  assert.ok(address && typeof address !== 'string');
+  const base = `http://127.0.0.1:${address.port}`;
+  const body = {
+    category: 'permission',
+    language: 'en',
+    transcript: 'Test request',
+    facts: { ...emptyFacts, purpose: 'Attend event' },
+  };
+  const post = () =>
+    fetch(`${base}/api/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  try {
+    await t.test('valid structured provider response', async () => {
+      const l = buildLocalLetter('permission', 'en', body.facts);
+      upstream = () =>
+        Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(l) }] } }] });
+      const r = await post();
+      assert.equal(r.status, 200);
+      assert.ok(letterSchema.safeParse(await r.json()).success);
+    });
+    await t.test('invalid provider JSON is rejected', async () => {
+      upstream = () =>
+        Response.json({
+          candidates: [{ content: { parts: [{ text: '{"subject": "incomplete"}' }] } }],
+        });
+      assert.equal((await post()).status, 502);
+    });
+    await t.test('quota exhaustion is actionable', async () => {
+      upstream = () => Response.json({}, { status: 429 });
+      const r = await post();
+      assert.equal(r.status, 429);
+      assert.match((await r.json()).error, /quota/);
+    });
+    await t.test('network errors preserve a useful error response', async () => {
+      upstream = () => {
+        throw new Error('Network disconnected');
+      };
+      const r = await post();
+      assert.equal(r.status, 502);
+      assert.match((await r.json()).error, /retry/);
+    });
+    await t.test('uploaded audio is transcribed through provider boundary', async () => {
+      upstream = () => Response.json({ text: 'Actual provider response contract' });
+      const form = new FormData();
+      form.append(
+        'audio',
+        new Blob(['test audio fixture'], { type: 'audio/webm' }),
+        'recording.webm',
+      );
+      const r = await fetch(`${base}/api/transcribe`, { method: 'POST', body: form });
+      assert.equal(r.status, 200);
+      assert.equal((await r.json()).text, 'Actual provider response contract');
+    });
+    await t.test('unsupported audio is rejected before transcription', async () => {
+      const form = new FormData();
+      form.append('audio', new Blob(['not audio'], { type: 'text/plain' }), 'file.txt');
+      assert.equal(
+        (await fetch(`${base}/api/transcribe`, { method: 'POST', body: form })).status,
+        400,
+      );
+    });
+  } finally {
+    server.close();
+    globalThis.fetch = originalFetch;
+    if (oldGemini) process.env.GEMINI_API_KEY = oldGemini;
+    else delete process.env.GEMINI_API_KEY;
+    if (oldEleven) process.env.ELEVENLABS_API_KEY = oldEleven;
+    else delete process.env.ELEVENLABS_API_KEY;
+  }
+});
