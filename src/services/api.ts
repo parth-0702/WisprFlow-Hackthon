@@ -14,6 +14,7 @@ export async function request<T>(path: string, options?: RequestInit): Promise<T
 export async function generate(input: {
   category: Category;
   language: Language;
+  questionLanguage?: Language;
   transcript: string;
   facts: Facts;
   existing?: Letter;

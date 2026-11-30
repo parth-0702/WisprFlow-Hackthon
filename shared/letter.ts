@@ -260,8 +260,8 @@ export function recipientBlock(l: Letter) {
 }
 export function letterText(l: Letter) {
   return [
-    recipientBlock(l),
     l.date,
+    recipientBlock(l),
     l.subject,
     l.salutation,
     ...l.bodyParagraphs,

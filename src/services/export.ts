@@ -7,16 +7,17 @@ function download(blob: Blob, name: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
-export async function downloadDocx(l: Letter) {
-  const { Document, Paragraph, TextRun, Packer } = await import('docx');
+export async function createWordBlob(l: Letter) {
+  const { Document, Paragraph, TextRun, Packer, AlignmentType } = await import('docx');
   const font =
     l.language === 'hi'
       ? 'Noto Sans Devanagari'
       : l.language === 'gu'
         ? 'Noto Sans Gujarati'
         : 'Times New Roman';
-  const p = (text: string, bold = false) =>
+  const p = (text: string, bold = false, rightAligned = false) =>
     new Paragraph({
+      alignment: rightAligned ? AlignmentType.RIGHT : AlignmentType.LEFT,
       spacing: { after: 240, line: 320 },
       children: text
         .split('\n')
@@ -35,8 +36,8 @@ export async function downloadDocx(l: Letter) {
           },
         },
         children: [
+          p(l.date, false, true),
           p(recipientBlock(l)),
-          p(l.date),
           p(l.subject, true),
           p(l.salutation),
           ...l.bodyParagraphs.map((t) => p(t)),
@@ -47,7 +48,10 @@ export async function downloadDocx(l: Letter) {
       },
     ],
   });
-  download(await Packer.toBlob(doc), `BolPatra-${l.letterType}.docx`);
+  return Packer.toBlob(doc);
+}
+export async function downloadDocx(l: Letter) {
+  download(await createWordBlob(l), `BolPatra-${l.letterType}.docx`);
 }
 export async function downloadPdf(element: HTMLElement, l: Letter) {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([

@@ -2,14 +2,15 @@ import { ChevronDown, Feather, FileText, LoaderCircle, ShieldCheck, Volume2 } fr
 import { motion } from 'motion/react';
 import type { Dispatch, SetStateAction } from 'react';
 import {
-  questionTranslations,
   languages,
+  questionTranslations,
   type categories,
   type Facts,
   type Language,
 } from '../../shared/letter';
-import { Recorder } from './Recorder';
+import { categoryDetails, categoryTitle, useLanguage } from '../i18n';
 import type { QuestionTurn, ReadQuestion } from '../services/questionTurn';
+import { Recorder } from './Recorder';
 type Setter<T> = Dispatch<SetStateAction<T>>;
 type Selected = (typeof categories)[number] | undefined;
 type Prepare = (
@@ -23,7 +24,7 @@ interface Props {
   stt: boolean;
   selected: Selected;
   spoken: string;
-  setSpoken: Setter<string>;
+  setSpoken: (language: string) => void;
   language: Language;
   setLanguage: Setter<Language>;
   field: keyof Facts;
@@ -64,6 +65,7 @@ export function VoiceStudio({
   speak,
   stopSpeaking,
 }: Props) {
+  const { t, locale } = useLanguage();
   const speechLanguage = spoken === 'hi' || spoken === 'gu' ? spoken : 'en';
   const prompts = questionTranslations[speechLanguage];
   return (
@@ -71,49 +73,55 @@ export function VoiceStudio({
       <div className="screen-heading">
         <motion.div layoutId="selected-category" className="category-chip">
           <FileText size={13} />
-          {selected?.title}
+          {selected && categoryTitle(selected.id, locale)}
         </motion.div>
         <h1>
-          Speak freely.
-          <br className="mobile-break" /> <em>We’ll find the right words.</em>
+          {t.studioFirst}
+          <br className="mobile-break" /> <em>{t.studioSecond}</em>
         </h1>
-        <p>Your thoughts don’t need to be perfect. Just yours.</p>
+        <p>{t.studioDescription}</p>
       </div>
       <div className="studio-layout">
         <aside className="guidance">
-          <span className="eyebrow">THINGS YOU CAN MENTION</span>
-          <h3>
-            A little guidance,
-            <br />
-            if you need it.
-          </h3>
+          <span className="eyebrow">{t.things}</span>
+          <h3>{t.guidance}</h3>
           <ul>
-            <li>Who you’re writing to</li>
-            <li>{selected?.hint}</li>
-            <li>Any important dates</li>
-            <li>Your name and organisation</li>
+            <li>{t.who}</li>
+            <li>{selected && categoryDetails(selected, locale).hint}</li>
+            <li>{t.datesHint}</li>
+            <li>{t.nameHint}</li>
           </ul>
-          <p>Speak naturally, as if you’re explaining it to a friend.</p>
+          <p>{t.friend}</p>
         </aside>
         <div className="studio-main">
           <div className="language-row">
             <label>
-              I’m speaking{' '}
+              {t.speaking}{' '}
               <span className="select-wrap">
-                <select value={spoken} onChange={(e) => setSpoken(e.target.value)}>
+                <select
+                  aria-label="Spoken language"
+                  disabled={busy}
+                  value={spoken}
+                  onChange={(e) => setSpoken(e.target.value)}
+                >
                   <option value="en">English</option>
                   <option value="hi">हिन्दी</option>
                   <option value="gu">ગુજરાતી</option>
-                  {stt && <option value="auto">Auto-detect</option>}
+                  {stt && <option value="auto">{t.auto}</option>}
                 </select>
                 <ChevronDown size={12} />
               </span>
             </label>
             <span className="language-divider" />
             <label>
-              Write in{' '}
+              {t.writeIn}{' '}
               <span className="select-wrap">
-                <select value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
+                <select
+                  aria-label="Document language"
+                  disabled={busy}
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value as Language)}
+                >
                   {Object.entries(languages).map(([k, v]) => (
                     <option key={k} value={k}>
                       {v}
@@ -124,10 +132,20 @@ export function VoiceStudio({
               </span>
             </label>
           </div>
+          <motion.p
+            className="language-summary"
+            key={`${spoken}-${language}`}
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            {t.speaking}: {languages[spoken as Language] || t.auto}{' '}
+            <span aria-hidden="true">·</span> {t.writeIn}: {languages[language]}
+          </motion.p>
           {!ai && !questions.length && (
             <div className="guided-question">
               <div className="guided-top">
-                <span>GUIDED DICTATION</span>
+                <span>{t.guided}</span>
                 <button
                   className="icon-button"
                   onClick={() => askField(field)}
@@ -136,7 +154,7 @@ export function VoiceStudio({
                   <Volume2 size={16} />
                 </button>
               </div>
-              <label htmlFor="dictation-field">Which detail are you speaking?</label>
+              <label htmlFor="dictation-field">{t.which}</label>
               <select
                 id="dictation-field"
                 value={field}
@@ -164,20 +182,20 @@ export function VoiceStudio({
           />
           {answeredQuestions && !questions.length && (
             <div className="answers-ready" role="status">
-              <p>Your answers are captured. Let’s put them into your letter.</p>
+              <p>{t.captured}</p>
               <button className="button primary" disabled={busy} onClick={() => void prepare()}>
-                <Feather size={16} /> Use my answers
+                <Feather size={16} /> {t.useAnswers}
               </button>
             </div>
           )}
           <div className="transcript-panel">
             <div>
-              <label htmlFor="transcript">{ai ? 'Your words' : 'Your recording transcript'}</label>
-              <span>Editable, always</span>
+              <label htmlFor="transcript">{ai ? t.yourWords : t.transcript}</label>
+              <span>{t.editable}</span>
             </div>
             <textarea
               id="transcript"
-              placeholder="Prefer to type? Tell us what your letter should say…"
+              placeholder={t.transcriptPlaceholder}
               value={transcript}
               onChange={(e) => {
                 setTranscript(e.target.value);
@@ -189,7 +207,7 @@ export function VoiceStudio({
           {!ai && (
             <details className="facts-details" open>
               <summary>
-                Review your details <span>Speak or edit each detail</span>
+                {t.details} <span>{t.detailsHint}</span>
               </summary>
               <div className="facts-grid">
                 {Object.entries(prompts).map(([key, label]) => (
@@ -197,11 +215,11 @@ export function VoiceStudio({
                     {
                       (
                         {
-                          purpose: 'Your request / reason',
-                          recipient: 'Recipient & organisation',
-                          dates: 'Important dates',
-                          senderName: 'Your name',
-                          senderDetails: 'Your organisation / details',
+                          purpose: t.purpose,
+                          recipient: t.recipient,
+                          dates: t.dates,
+                          senderName: t.name,
+                          senderDetails: t.senderDetails,
                         } as Record<string, string>
                       )[key]
                     }
@@ -214,10 +232,7 @@ export function VoiceStudio({
                   </label>
                 ))}
               </div>
-              <p>
-                Templates keep your details in the language you provide. Choose that language above
-                for matching formal wording.
-              </p>
+              <p>{t.localNote}</p>
             </details>
           )}
           <div className="studio-bottom">
@@ -234,11 +249,11 @@ export function VoiceStudio({
             >
               {busy ? (
                 <>
-                  <LoaderCircle className="spin" size={17} /> Understanding your words…
+                  <LoaderCircle className="spin" size={17} /> {t.understanding}
                 </>
               ) : (
                 <>
-                  <Feather size={17} /> Prepare my letter
+                  <Feather size={17} /> {t.prepare}
                 </>
               )}
             </button>

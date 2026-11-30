@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { categories, type Category } from '../../shared/letter';
+import { categoryDetails, categoryTitle, useLanguage } from '../i18n';
 const icons = [
   FileCheck2,
   MessageSquareWarning,
@@ -31,12 +32,13 @@ export function LetterSelection({
   onSelect: (c: Category) => void;
   onContinue: () => void;
 }) {
+  const { t, locale } = useLanguage();
   return (
     <section className="selection-screen">
       <div className="screen-heading">
-        <span className="eyebrow">A SMALL STEP. A STRONG START.</span>
-        <h1>What would you like to write?</h1>
-        <p>Choose a letter. We’ll take care of the words.</p>
+        <span className="eyebrow">{t.selectEyebrow}</span>
+        <h1>{t.selectTitle}</h1>
+        <p>{t.selectDescription}</p>
       </div>
       <div className="category-grid">
         {categories.map((c, i) => {
@@ -52,9 +54,9 @@ export function LetterSelection({
               <Icon className="category-icon" size={25} strokeWidth={1.35} />
               <span>
                 <motion.strong layoutId={category === c.id ? 'selected-category' : undefined}>
-                  {c.title}
+                  {categoryTitle(c.id, locale)}
                 </motion.strong>
-                <span>{c.description}</span>
+                <span>{categoryDetails(c, locale).description}</span>
               </span>
               <span className="selection-radio">
                 {category === c.id && (
@@ -69,10 +71,10 @@ export function LetterSelection({
       </div>
       <div className="selection-bottom">
         <p>
-          <Mic size={15} /> All you need is something to say.
+          <Mic size={15} /> {t.something}
         </p>
         <button className="button primary" disabled={!category} onClick={onContinue}>
-          Continue to voice studio
+          {t.continue}
         </button>
       </div>
     </section>

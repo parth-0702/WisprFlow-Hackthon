@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { Language } from '../../shared/letter';
 import { request } from '../services/api';
 interface Recognition {
   lang: string;
@@ -27,7 +28,7 @@ declare global {
 export function useRecorder(
   enhanced: boolean,
   language: string,
-  onTranscript: (text: string) => void,
+  onTranscript: (text: string, language?: Language) => void,
 ) {
   const [status, setStatus] = useState<
     'idle' | 'requesting' | 'listening' | 'silence' | 'stopped' | 'transcribing' | 'error'
@@ -162,13 +163,13 @@ export function useRecorder(
               `recording.${rec.mimeType.includes('mp4') ? 'mp4' : rec.mimeType.includes('ogg') ? 'ogg' : 'webm'}`,
             );
             form.append('language', language);
-            const data = await request<{ text: string }>('transcribe', {
+            const data = await request<{ text: string; language?: Language }>('transcribe', {
               method: 'POST',
               body: form,
             });
             if (cancelled.current || recordingId !== session.current) return;
             if (!data.text.trim()) throw new Error('No speech was recognised. Please try again.');
-            callback.current(data.text);
+            callback.current(data.text, data.language);
             setStatus('stopped');
           } catch (e) {
             if (!cancelled.current && recordingId === session.current) {

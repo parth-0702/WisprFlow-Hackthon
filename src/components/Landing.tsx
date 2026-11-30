@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useState, type CSSProperties } from 'react';
+import { homeContent, useLanguage } from '../i18n';
 export function Landing({
   onStart,
   entranceDelay = 0,
@@ -18,6 +19,8 @@ export function Landing({
   entranceDelay?: number;
 }) {
   const [demo, setDemo] = useState(0);
+  const { t, locale } = useLanguage();
+  const copy = homeContent[locale];
   const [openingDelay] = useState(entranceDelay);
   const reducedMotion = useReducedMotion();
   const delay = reducedMotion ? 0 : openingDelay;
@@ -32,26 +35,25 @@ export function Landing({
           transition={{ staggerChildren: reducedMotion ? 0 : 0.09, delayChildren: delay }}
         >
           <motion.div className="eyebrow" variants={reveal}>
-            <span className="small-rule" /> LESS TYPING. MORE POSSIBILITY.
+            <span className="small-rule" /> {t.heroEyebrow}
           </motion.div>
           <motion.h1 variants={reveal} transition={{ type: 'spring', stiffness: 120, damping: 22 }}>
-            Your voice.
+            {t.heroFirst}
             <br />
-            <em>Officially heard.</em>
+            <em>{t.heroSecond}</em>
           </motion.h1>
           <motion.p className="hero-description" variants={reveal}>
-            Speak in your language. Get a professionally
-            <br className="desktop-break" /> written letter in seconds.
+            {t.heroDescription}
           </motion.p>
           <motion.div className="hero-actions" variants={reveal}>
             <button className="button primary" onClick={onStart}>
-              <Mic size={18} /> Create your letter
+              <Mic size={18} /> {t.heroCreate}
             </button>
             <a className="text-link" href="#how-it-works">
               <span className="play-circle">
                 <Play size={10} fill="currentColor" />
               </span>{' '}
-              See how it works
+              {t.watch}
             </a>
           </motion.div>
           <motion.div className="hero-note" variants={reveal}>
@@ -59,9 +61,9 @@ export function Landing({
             <span className="tiny-dot" />
             <span>બોલો</span>
             <span className="tiny-dot" />
-            <span>Just speak.</span>
+            <span>{copy.justSpeak}</span>
             <div className="note-rule" />
-            <span>No perfect words needed.</span>
+            <span>{copy.noPerfect}</span>
           </motion.div>
         </motion.div>
         <motion.div
@@ -194,11 +196,11 @@ export function Landing({
         </div>
         <div>
           <ShieldCheck size={16} />
-          <span>No sign-up. No barriers.</span>
+          <span>{copy.noSignup}</span>
         </div>
         <div>
           <FileText size={16} />
-          <span>Ready for PDF & Word</span>
+          <span>{copy.exports}</span>
         </div>
       </div>
       <section className="how-section" id="how-it-works">
@@ -210,34 +212,30 @@ export function Landing({
           transition={{ duration: 0.45 }}
         >
           <div>
-            <span className="eyebrow">FROM A THOUGHT TO A LETTER</span>
-            <h2>As simple as speaking.</h2>
+            <span className="eyebrow">{copy.eyebrow}</span>
+            <h2>{copy.title}</h2>
           </div>
-          <p>
-            You have something to say.
-            <br />
-            We help you put it on paper.
-          </p>
+          <p>{copy.intro}</p>
         </motion.div>
         <div className="steps-grid">
           {[
             {
               n: '01',
               icon: FileText,
-              title: 'Choose your letter.',
-              copy: 'A request, an application, a fresh start. Pick what you need.',
+              title: copy.steps[0][0],
+              copy: copy.steps[0][1],
             },
             {
               n: '02',
               icon: Mic,
-              title: 'Speak your thoughts.',
-              copy: 'Your language. Your own words. Just tell us what’s on your mind.',
+              title: copy.steps[1][0],
+              copy: copy.steps[1][1],
             },
             {
               n: '03',
               icon: CornerDownRight,
-              title: 'Make it official.',
-              copy: 'Review your letter, make it yours, and download. That’s it.',
+              title: copy.steps[2][0],
+              copy: copy.steps[2][1],
             },
           ].map((s, i) => (
             <motion.div
@@ -273,17 +271,13 @@ export function Landing({
       >
         <span className="quote-mark">“</span>
         <h2>
-          A language barrier shouldn’t
+          {copy.accessFirst}
           <br />
-          stand between you and <em>an opportunity.</em>
+          <em>{copy.accessSecond}</em>
         </h2>
-        <p>
-          For the student asking for a chance. The citizen asking for change.
-          <br />
-          For everyone who knows what to say, but needs a hand writing it.
-        </p>
+        <p>{copy.accessCopy}</p>
         <button className="text-link" onClick={onStart}>
-          Let’s put your voice on paper <Feather size={16} />
+          {t.heroCreate} <Feather size={16} />
         </button>
       </motion.section>
     </>

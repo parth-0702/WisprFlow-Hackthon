@@ -1,5 +1,14 @@
 # Verification record
 
+## Date, multilingual controls and click feedback — 30 November 2026
+
+- 32 automated checks passed, including date-first document rendering for all three languages, localized selection screens, independent spoken/output languages, normalized transcription language codes, and rejecting an incorrect AI output-language code. The production build passed.
+- A generated DOCX was inspected as OOXML: its first paragraph contained the date with `w:jc="right"`, followed by the recipient block.
+- Browser checks confirmed the preview's first block is the date and its computed alignment is right. Gujarati and Hindi review interfaces had no horizontal overflow at 375, 768, 1024 and 1440 pixels.
+- Gujarati app-language selection changed navigation, primary marketing text, category choices, studio labels and review actions. With English output selected, Gujarati spoken-language selection produced Gujarati questions; changing spoken language to Hindi changed the active questions and answer instructions to Hindi.
+- A live browser translation through the review language selector produced a Gujarati letter. Separate live Gemini calls using synthetic content returned Gujarati questions with an English document, Hindi questions with an English document, and successful Hindi/Gujarati document translations (HTTP 200). This updates the earlier historical note that live generation had not been verified.
+- Button click feedback was observed in the DOM as an active ink ripple. Reduced-motion handling is implemented; live subjective audio quality and new physical microphone accuracy checks were not performed.
+
 ## Conversational follow-ups — 30 November 2026
 
 All 27 automated tests and the production build passed. New tests cover automatic microphone activation only after speech completion, duplicate/stale completion callbacks, cancellation, speech failure, manual fallback and preserving question/answer context. Speech completion is tested across multiple passages.

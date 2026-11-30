@@ -20,6 +20,7 @@ import {
   type Language,
   type Letter,
 } from '../../shared/letter';
+import { categoryTitle, letterFieldLabels, useLanguage } from '../i18n';
 import { Document } from './Document';
 import { Recorder } from './Recorder';
 type Setter<T> = Dispatch<SetStateAction<T>>;
@@ -43,6 +44,7 @@ interface Props {
   history: Letter[];
   setLetter: Setter<Letter | null>;
   setLanguage: Setter<Language>;
+  onDocumentLanguageChange: (language: Language) => void;
   setNotice: Setter<string>;
   setError: Setter<string>;
   speak: (text: string) => void;
@@ -70,6 +72,7 @@ export function ReviewWorkspace({
   history,
   setLetter,
   setLanguage,
+  onDocumentLanguageChange,
   setNotice,
   setError,
   speak,
@@ -84,17 +87,16 @@ export function ReviewWorkspace({
   setInstruction,
   instruction,
 }: Props) {
+  const { t, locale } = useLanguage();
   return (
     <section className="review-screen">
       <div className="review-heading">
         <div>
-          <span className="eyebrow">YOUR VOICE, NOW ON PAPER.</span>
-          <h1>
-            Ready to be <em>heard.</em>
-          </h1>
+          <span className="eyebrow">{t.reviewEyebrow}</span>
+          <h1>{t.reviewTitle}</h1>
         </div>
         <span className="ready-status">
-          <Check size={15} /> {ai ? 'Your letter is ready' : 'Your template letter is ready'}
+          <Check size={15} /> {ai ? t.ready : t.templateReady}
         </span>
       </div>
       <div className="workspace">
@@ -102,11 +104,12 @@ export function ReviewWorkspace({
           <div className="document-toolbar">
             <span>
               <FileText size={14} />
-              {selected?.title}
+              {selected && categoryTitle(selected.id, locale)}
             </span>
             <span>A4 · {languages[letter.language]}</span>
           </div>
           <motion.div
+            key={letter.language}
             initial={{ opacity: 0, y: 28, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.45 }}
@@ -115,29 +118,38 @@ export function ReviewWorkspace({
           </motion.div>
         </div>
         <aside className="document-controls">
+          <label className="document-language-control">
+            <span>{t.documentLanguage}</span>
+            <select
+              aria-label="Document language"
+              value={letter.language}
+              disabled={busy}
+              onChange={(event) => onDocumentLanguageChange(event.target.value as Language)}
+            >
+              {Object.entries(languages).map(([code, name]) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="control-intro">
             <Feather size={22} strokeWidth={1.4} />
-            <h3>Make your next move.</h3>
-            <p>
-              Read it over. Make it yours.
-              <br />
-              Send it with confidence.
-            </p>
+            <h3>{t.nextMove}</h3>
+            <p>{t.reviewDescription}</p>
           </div>
           {letter.missingFields.length > 0 && (
-            <div className="placeholder-note">
-              Fill the marked placeholders before sending your letter.
-            </div>
+            <div className="placeholder-note">{t.placeholders}</div>
           )}
           <button className="button primary" onClick={() => void exportFile('pdf')} disabled={busy}>
-            <Download size={17} /> Download PDF
+            <Download size={17} /> {t.pdf}
           </button>
           <button
             className="button secondary"
             onClick={() => void exportFile('docx')}
             disabled={busy}
           >
-            <FileText size={17} /> Download Word
+            <FileText size={17} /> {t.word}
           </button>
           <div className="control-list">
             <button
@@ -150,7 +162,7 @@ export function ReviewWorkspace({
                   );
               }}
             >
-              <Copy size={16} /> Copy letter
+              <Copy size={16} /> {t.copy}
             </button>
             <button
               onClick={() => {
@@ -159,21 +171,21 @@ export function ReviewWorkspace({
               }}
             >
               <PenLine size={16} />
-              {edit ? 'Finish editing' : 'Edit manually'}
+              {edit ? t.finishEdit : t.edit}
             </button>
             {ai && (
               <button onClick={() => setVoiceEdit((v) => !v)}>
-                <Mic size={16} /> Edit using voice
+                <Mic size={16} /> {t.editVoice}
               </button>
             )}
             <button onClick={() => speak(letterText(letter))}>
-              <Volume2 size={16} /> Read aloud
+              <Volume2 size={16} /> {t.read}
             </button>
             <button onClick={stopSpeaking}>
-              <SquareIcon /> Stop reading
+              <SquareIcon /> {t.stopRead}
             </button>
             <button onClick={() => void prepare(true)} disabled={busy}>
-              <RotateCcw size={16} /> Regenerate letter
+              <RotateCcw size={16} /> {t.regenerate}
             </button>
             <button
               disabled={!history.length || busy}
@@ -186,11 +198,11 @@ export function ReviewWorkspace({
                 }
               }}
             >
-              <Undo2 size={16} /> Undo last change
+              <Undo2 size={16} /> {t.undo}
             </button>
           </div>
           <button className="text-link new-letter" onClick={reset}>
-            Create another letter <Feather size={15} />
+            {t.another} <Feather size={15} />
           </button>
           <p className="review-note">
             Your document is yours.
@@ -201,7 +213,7 @@ export function ReviewWorkspace({
       </div>
       {edit && (
         <section className="manual-editor">
-          <h2>A final personal touch.</h2>
+          <h2>{t.editTitle}</h2>
           <div className="edit-fields">
             {(
               [
@@ -219,7 +231,7 @@ export function ReviewWorkspace({
               ] as const
             ).map((key) => (
               <label key={key}>
-                {key.replace(/([A-Z])/g, ' $1')}
+                {letterFieldLabels[locale][key]}
                 <textarea
                   rows={key === 'bodyParagraphs' ? 9 : 2}
                   value={
@@ -231,14 +243,14 @@ export function ReviewWorkspace({
             ))}
           </div>
           <button className="button primary" onClick={() => setEdit(false)}>
-            Save changes
+            {t.save}
           </button>
         </section>
       )}
       {voiceEdit && (
         <section className="voice-edit-panel">
           <div className="panel-heading">
-            <h3>What would you like to change?</h3>
+            <h3>{t.changeVoice}</h3>
             <button
               className="icon-button"
               onClick={() => setVoiceEdit(false)}
@@ -256,27 +268,27 @@ export function ReviewWorkspace({
             aria-label="Revision instruction"
             value={instruction}
             onChange={(e) => setInstruction(e.target.value)}
-            placeholder="Make it shorter, add a request, or change a detail…"
+            placeholder={t.changeVoice}
           />
           <button
             className="button primary"
             disabled={!instruction.trim() || busy}
             onClick={() => void prepare(true, instruction)}
           >
-            {busy ? 'Revising your letter…' : 'Apply changes'}
+            {busy ? t.revising : t.apply}
           </button>
         </section>
       )}
       <div className="mobile-document-actions" aria-label="Document downloads">
         <button className="button primary" disabled={busy} onClick={() => void exportFile('pdf')}>
-          <Download size={17} /> Download PDF
+          <Download size={17} /> {t.pdf}
         </button>
         <button
           className="button secondary"
           disabled={busy}
           onClick={() => void exportFile('docx')}
         >
-          <FileText size={17} /> Word
+          <FileText size={17} /> {t.word}
         </button>
       </div>
     </section>

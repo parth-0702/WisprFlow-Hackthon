@@ -205,6 +205,95 @@ em {
   font-size: 13px;
   font-weight: 500;
 }
+button.button,
+button.category,
+button.icon-button,
+.control-list button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.button-ink-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  pointer-events: none;
+  z-index: 2;
+}
+.language-summary {
+  font-size: 12px;
+  color: #6c805d;
+  text-align: center;
+  margin: 12px 0 0;
+  line-height: 1.8;
+}
+.language-summary span {
+  padding: 0 6px;
+}
+.document-language-control {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  font-size: 13px;
+  color: var(--green);
+}
+.document-language-control select {
+  border: 1px solid #cdd8c5;
+  background: #f9faf4;
+  padding: 11px 12px;
+  border-radius: 4px;
+  width: 100%;
+}
+.app-shell[data-locale='hi'] h1,
+.app-shell[data-locale='hi'] h2,
+.app-shell[data-locale='hi'] h3 {
+  font-family: 'Noto Sans Devanagari', sans-serif;
+}
+.app-shell[data-locale='gu'] h1,
+.app-shell[data-locale='gu'] h2,
+.app-shell[data-locale='gu'] h3 {
+  font-family: 'Noto Sans Gujarati', sans-serif;
+}
+.app-shell:not([data-locale='en']) .hero h1 {
+  font-size: clamp(38px, 5vw, 74px);
+  line-height: 1.4;
+  letter-spacing: -1px;
+}
+.app-shell:not([data-locale='en']) .screen-heading h1,
+.app-shell:not([data-locale='en']) .review-heading h1 {
+  font-size: clamp(27px, 3.4vw, 43px);
+  line-height: 1.5;
+  letter-spacing: -0.4px;
+}
+.app-shell:not([data-locale='en']) .section-intro h2,
+.app-shell:not([data-locale='en']) .accessibility-note h2 {
+  font-size: clamp(24px, 2.8vw, 36px);
+  line-height: 1.6;
+}
+.app-shell:not([data-locale='en']) .how-step h3,
+.app-shell:not([data-locale='en']) .guidance h3,
+.app-shell:not([data-locale='en']) .control-intro h3 {
+  font-size: 22px;
+  line-height: 1.6;
+}
+.app-shell:not([data-locale='en']) button {
+  line-height: 1.6;
+}
+@media (max-width: 600px) {
+  .document-language-control {
+    grid-column: 1/-1;
+  }
+  .app-shell:not([data-locale='en']) .language-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .app-shell:not([data-locale='en']) .hero-actions {
+    flex-wrap: wrap;
+  }
+}
 .button.primary {
   background: var(--green);
   color: #fff;

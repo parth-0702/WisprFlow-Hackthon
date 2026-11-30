@@ -10,7 +10,7 @@ import {
   recipientBlock,
 } from '../shared/letter.ts';
 
-test('letter begins with To, designation, name and institution before the date', () => {
+test('letter starts with the date, followed by To, designation, name and institution', () => {
   const letter = {
     ...buildLocalLetter('permission', 'en', { ...emptyFacts, recipient: 'The Principal' }),
     recipientName: 'Dr. Mira Patel',
@@ -19,7 +19,7 @@ test('letter begins with To, designation, name and institution before the date',
   assert.equal(recipientBlock(letter), 'To,\nThe Principal\nDr. Mira Patel\nExample College');
   assert.ok(
     letterText(letter).startsWith(
-      'To,\nThe Principal\nDr. Mira Patel\nExample College\n\n' + letter.date,
+      letter.date + '\n\nTo,\nThe Principal\nDr. Mira Patel\nExample College',
     ),
   );
 });
@@ -119,12 +119,20 @@ test('provider boundary validates output and handles quota, network and format e
   process.env.GEMINI_API_KEY = 'test-key-not-a-secret';
   process.env.ELEVENLABS_API_KEY = 'test-key-not-a-secret';
   let upstream: () => Response = () => Response.json({});
+  let providerPrompt = '';
   globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
     if (
       String(input).startsWith('https://generativelanguage.googleapis.com') ||
       String(input).startsWith('https://api.elevenlabs.io')
-    )
+    ) {
+      if (typeof init?.body === 'string') {
+        const request = JSON.parse(init.body) as {
+          systemInstruction?: { parts: { text: string }[] };
+        };
+        providerPrompt = request.systemInstruction?.parts.map((p) => p.text).join('') || '';
+      }
       return Promise.resolve().then(upstream);
+    }
     return originalFetch(input, init);
   }) as typeof fetch;
   const server = app.listen(0, '127.0.0.1');
@@ -138,11 +146,11 @@ test('provider boundary validates output and handles quota, network and format e
     transcript: 'Test request',
     facts: { ...emptyFacts, purpose: 'Attend event' },
   };
-  const post = () =>
+  const post = (overrides: Record<string, unknown> = {}) =>
     fetch(`${base}/api/generate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, ...overrides }),
     });
   try {
     await t.test('valid structured provider response', async () => {
@@ -160,6 +168,35 @@ test('provider boundary validates output and handles quota, network and format e
         });
       assert.equal((await post()).status, 502);
     });
+    await t.test(
+      'English document and Gujarati questions are requested independently',
+      async () => {
+        const letter = {
+          ...buildLocalLetter('permission', 'en', body.facts),
+          followUpQuestions: ['તમારું પૂરું નામ શું છે?'],
+        };
+        upstream = () =>
+          Response.json({
+            candidates: [{ content: { parts: [{ text: JSON.stringify(letter) }] } }],
+          });
+        const result = await post({ questionLanguage: 'gu' });
+        assert.equal(result.status, 200);
+        assert.match(providerPrompt, /document language \(en\)/);
+        assert.match(providerPrompt, /questionLanguage \(gu\)/);
+        assert.match((await result.json()).followUpQuestions[0], /[\u0A80-\u0AFF]/);
+      },
+    );
+    await t.test(
+      'wrong document language is rejected instead of silently ignoring the selection',
+      async () => {
+        const letter = buildLocalLetter('permission', 'hi', body.facts);
+        upstream = () =>
+          Response.json({
+            candidates: [{ content: { parts: [{ text: JSON.stringify(letter) }] } }],
+          });
+        assert.equal((await post()).status, 502);
+      },
+    );
     await t.test('quota exhaustion is actionable', async () => {
       upstream = () => Response.json({}, { status: 429 });
       const r = await post();
@@ -175,7 +212,8 @@ test('provider boundary validates output and handles quota, network and format e
       assert.match((await r.json()).error, /retry/);
     });
     await t.test('uploaded audio is transcribed through provider boundary', async () => {
-      upstream = () => Response.json({ text: 'Actual provider response contract' });
+      upstream = () =>
+        Response.json({ text: 'Actual provider response contract', language_code: 'guj' });
       const form = new FormData();
       form.append(
         'audio',
@@ -184,7 +222,9 @@ test('provider boundary validates output and handles quota, network and format e
       );
       const r = await fetch(`${base}/api/transcribe`, { method: 'POST', body: form });
       assert.equal(r.status, 200);
-      assert.equal((await r.json()).text, 'Actual provider response contract');
+      const result = await r.json();
+      assert.equal(result.text, 'Actual provider response contract');
+      assert.equal(result.language, 'gu');
     });
     await t.test('unsupported audio is rejected before transcription', async () => {
       const form = new FormData();

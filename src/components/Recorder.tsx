@@ -1,7 +1,9 @@
-import { LoaderCircle, Mic, Plus, Square, X, Volume2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { LoaderCircle, Mic, Plus, Square, Volume2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import type { Language } from '../../shared/letter';
 import { useRecorder } from '../hooks/useRecorder';
+import { ui, useLanguage } from '../i18n';
 import {
   QuestionTurnController,
   type QuestionTurn,
@@ -21,7 +23,7 @@ export function Recorder({
 }: {
   enhanced: boolean;
   language: string;
-  onTranscript: (s: string) => void;
+  onTranscript: (s: string, language?: Language) => void;
   hasText?: boolean;
   question?: QuestionTurn;
   readQuestion?: ReadQuestion;
@@ -29,6 +31,8 @@ export function Recorder({
   onSkip?: () => void;
   disabled?: boolean;
 }) {
+  const { t: appCopy } = useLanguage();
+  const t = question ? ui[question.language] : appCopy;
   const r = useRecorder(enhanced, language, onTranscript);
   const [phase, setPhase] = useState<TurnPhase>('idle');
   const [typedAnswer, setTypedAnswer] = useState('');
@@ -63,13 +67,13 @@ export function Recorder({
   }, [question?.id, disabled]);
   const busy = r.status === 'requesting' || r.status === 'transcribing';
   const labels = {
-    idle: 'Your words belong here.',
-    requesting: 'Opening your microphone…',
-    listening: 'Listening. Take your time.',
-    silence: 'Still here. Speak when you’re ready.',
-    stopped: 'Got it. Anything else?',
-    transcribing: 'Transcribing your words…',
-    error: 'Let’s try that again.',
+    idle: t.idle,
+    requesting: t.requesting,
+    listening: t.listening,
+    silence: t.silence,
+    stopped: t.stopped,
+    transcribing: t.transcribing,
+    error: t.recordError,
   };
   return (
     <div
@@ -80,7 +84,7 @@ export function Recorder({
         <div className="conversation-question">
           <div className="conversation-question-top">
             <span>
-              QUESTION {question.position} OF {question.total}
+              {t.question} {question.position} {t.of} {question.total}
             </span>
             <button
               className="icon-button"
@@ -94,14 +98,14 @@ export function Recorder({
           <p lang={question.language}>{question.text}</p>
           <span className="question-instruction">
             {phase === 'speaking'
-              ? 'Listen first. Your microphone will turn on when the question ends.'
+              ? t.listenHint
               : r.active
-                ? 'Speak your answer naturally. Tap Finish answer when you’re done.'
+                ? t.answerHint
                 : r.status === 'requesting'
-                  ? 'Allow microphone access if your browser asks.'
+                  ? t.permission
                   : r.status === 'transcribing'
-                    ? 'Turning your answer into words…'
-                    : 'Answer using the microphone below, or type your answer.'}
+                    ? t.transcribeHint
+                    : t.answerFallback}
           </span>
         </div>
       )}
@@ -116,30 +120,26 @@ export function Recorder({
             setTypedAnswer('');
           }}
         >
-          <label htmlFor={`answer-${question.id}`}>Your answer</label>
+          <label htmlFor={`answer-${question.id}`}>{t.yourAnswer}</label>
           <textarea
             id={`answer-${question.id}`}
             rows={2}
             autoFocus
             value={typedAnswer}
             onChange={(event) => setTypedAnswer(event.target.value)}
-            placeholder="Type your answer to this question…"
+            placeholder={t.answerPlaceholder}
           />
           <button
             className="button primary"
             disabled={!typedAnswer.trim() || disabled}
             type="submit"
           >
-            Save answer
+            {t.saveAnswer}
           </button>
         </form>
       )}
       <div className="voice-caption" role="status" aria-live="polite">
-        {phase === 'speaking'
-          ? 'Listen to the question…'
-          : question && r.active
-            ? 'Your turn—answer now.'
-            : labels[r.status]}
+        {phase === 'speaking' ? t.listen : question && r.active ? t.yourTurn : labels[r.status]}
       </div>
       <div className="wave-area">
         <canvas ref={r.canvas} width={328} height={80} aria-hidden="true" />
@@ -187,22 +187,22 @@ export function Recorder({
       </div>
       {question && r.active && (
         <button className="button primary finish-answer" onClick={r.stop}>
-          <Square size={14} fill="currentColor" /> Finish answer
+          <Square size={14} fill="currentColor" /> {t.finishAnswer}
         </button>
       )}
       <p className="record-hint">
         {phase === 'speaking' ? (
-          'Microphone paused while the question is read aloud'
+          t.paused
         ) : r.active ? (
-          'Tap to finish recording'
+          t.tapFinish
         ) : busy ? (
-          'One moment, please'
+          t.moment
         ) : hasText ? (
           <>
-            <Plus size={13} /> Record more information
+            <Plus size={13} /> {t.more}
           </>
         ) : (
-          <>Tap the microphone to begin</>
+          <>{t.tapBegin}</>
         )}
       </p>
       {r.interim && <p className="live-transcript">{r.interim}</p>}
@@ -220,7 +220,7 @@ export function Recorder({
               setPhase('manual');
             }}
           >
-            Type my answer instead
+            {t.typeInstead}
           </button>
           {onSkip && (
             <button
@@ -231,7 +231,7 @@ export function Recorder({
                 onSkip();
               }}
             >
-              Skip and use placeholders
+              {t.skip}
             </button>
           )}
         </div>

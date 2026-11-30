@@ -7,8 +7,8 @@ export const Document = forwardRef<HTMLElement, { letter: Letter }>(({ letter: l
     lang={l.language}
     aria-label="Letter preview"
   >
-    <p className="letter-recipient">{recipientBlock(l)}</p>
     <p className="letter-date">{l.date}</p>
+    <p className="letter-recipient">{recipientBlock(l)}</p>
     <p className="letter-subject">{l.subject}</p>
     <p>{l.salutation}</p>
     {l.bodyParagraphs.map((p, i) => (
