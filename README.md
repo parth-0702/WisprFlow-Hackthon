@@ -1,115 +1,232 @@
-# BolPatra
+<div align="center">
 
-**Speak Naturally. Communicate Officially.**
+![BolPatra — Speak naturally. Communicate officially.](docs/readme-banner.svg)
 
-An editorial voice-first letter studio for everyday access in India. React, TypeScript, Vite, Tailwind CSS, Motion, Express, Zod, ElevenLabs and Gemini. No login or API keys are required to start.
+**बोलिए · બોલો · Just speak.**
 
-## Run locally
+Turn everyday thoughts into thoughtful, formal letters — in English, Hindi, or Gujarati.
 
-Requires Node.js 22.12+ (Node 24 recommended).
+![React 19](https://img.shields.io/badge/React-19-214e40?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-214e40?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-7-214e40?style=flat-square&logo=vite&logoColor=white)
+![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20HI%20%7C%20GU-e7eff3?style=flat-square&labelColor=214e40)
+![No signup](https://img.shields.io/badge/Signup-Not%20required-f1dfd0?style=flat-square&labelColor=214e40)
 
-```sh
+[The idea](#the-idea) · [Features](#made-for-real-life) · [Quick start](#up-and-running) · [AI setup](#add-the-ai-optional) · [Deployment](#ship-it)
+
+</div>
+
+---
+
+## The idea
+
+You know what you want to say. Getting it into an official letter can be the hard part.
+
+**BolPatra** closes that gap. Pick a letter type, speak or type your thoughts, answer the missing questions, and leave with a document you can actually use. Ask your principal for permission, request leave from work, raise a complaint, or put an important request into words.
+
+Start with **zero API keys**. Add Gemini for professional writing and ElevenLabs for enhanced transcription whenever you need them.
+
+## Made for real life
+
+| | What you get |
+| :--- | :--- |
+| 🎙️ **Speak your way** | Dictate through browser speech recognition, use enhanced transcription, or type every answer. |
+| 🌐 **Three languages** | English, हिन्दी, and ગુજરાતી across the interface and letter templates. Select spoken and document languages independently. |
+| 💬 **Guided conversation** | Follow-ups collect missing details. Questions can be read aloud, followed by your spoken or typed answer. |
+| 📅 **Details that matter** | AI instructions ask for required duration and exact start/end dates, clarify incomplete timing, and preserve confirmed facts. |
+| ✍️ **Your final say** | Edit letter fields, listen to the draft, and restore previous revisions with Undo. |
+| 📄 **Ready to hand over** | Export an A4 PDF or an editable Word document, without BolPatra branding on the letter. |
+| 🎨 **A little craft** | Editorial typography, distinct section colors, a paper preview, liquid-metal buttons, and reduced-motion support. |
+| 🔑 **Start without signup** | Standard templates work without provider keys or an account. |
+
+### Eight ways to put it in writing
+
+| Letter | For the moment when… |
+| :--- | :--- |
+| **Permission** | An opportunity needs a formal yes. |
+| **Complaint** | A concern deserves attention. |
+| **Leave** | You need a little time away. |
+| **Request** | You need someone to take action. |
+| **Apology** | You want to make things right. |
+| **Academic** | Your next step needs a document or assistance. |
+| **Resignation** | It is time to close a chapter thoughtfully. |
+| **Custom** | Life needs something else put into words. |
+
+## From a thought to a letter
+
+```mermaid
+flowchart LR
+    A[Choose a letter type] --> B[Speak or type]
+    B --> C[Answer missing details]
+    C --> D[Review and refine]
+    D --> E[Export PDF or Word]
+    style A fill:#f8f7f2,stroke:#214e40,color:#191b19
+    style B fill:#214e40,stroke:#214e40,color:#ffffff
+    style C fill:#e7eff3,stroke:#476675,color:#191b19
+    style D fill:#f1dfd0,stroke:#795c46,color:#191b19
+    style E fill:#214e40,stroke:#214e40,color:#ffffff
+```
+
+Follow-ups appear **one at a time**. Once a question finishes being read, the microphone can start automatically. Select **Finish answer** to move on, then **Use my answers** to prepare the letter. **Type my answer instead** and **Skip and use placeholders** keep you in control.
+
+Pending automatic recording is cancelled when you cancel, switch language or mode, skip, or leave the studio. If playback or microphone access is unavailable, manual answering remains available.
+
+## Two modes. One studio.
+
+| Capability | Standard · no keys | Enhanced · optional providers |
+| :--- | :--- | :--- |
+| Input | Browser speech recognition or typing | ElevenLabs transcription when configured |
+| Letter writing | Category-specific templates in three languages | Gemini restructures narrative into formal prose |
+| Missing details | Guided fields; leave and resignation require timing | Context-aware follow-ups based on the request |
+| Translation | Template wording changes; supplied facts stay as entered | Gemini translates content into the document language |
+| Revisions | Manual editing and Undo | Natural-language revisions with Gemini, plus manual editing |
+| Export | PDF and Word | PDF and Word |
+
+> **Standard mode keeps your supplied details as written.** Enter them in your intended document language. It does not infer facts from a free-form narrative, translate those facts, or perform free-form voice revisions. Browser speech recognition may still need an internet connection.
+
+The providers are independent: enable transcription, generation, or both. Switch to standard mode if a provider is unavailable or out of quota. The landing-page transformation is an illustrative example, not a generated user result.
+
+## Up and running
+
+**Requires Node.js 22.12+**; Node 24 is recommended.
+
+```bash
+git clone https://github.com/parth-0702/WisprFlow-Hackthon.git
+cd WisprFlow-Hackthon
 npm install
 npm run dev
 ```
 
-Open the Vite URL, normally http://127.0.0.1:5173. The same command starts the API on port 3001. Use localhost or HTTPS for microphone access. Allow microphone permission when you first record. Chrome and Edge offer the broadest browser speech support.
+Open the Vite URL printed in your terminal, normally **http://127.0.0.1:5173**. The same command starts the Express API on port **3001**.
 
-```sh
-npm run check
-npm test
-npm run build
+Allow microphone access when prompted. Use localhost or HTTPS for recording; Chrome and Edge offer broad browser speech support. Every field also accepts typed input.
+
+### Commands worth knowing
+
+| Command | Purpose |
+| :--- | :--- |
+| `npm run dev` | Start the frontend and API together |
+| `npm run check` | Run TypeScript checks |
+| `npm test` | Run the automated test suite |
+| `npm run build` | Type-check and build the frontend into `dist/` |
+| `npm start` | Start the API only |
+
+For self-hosted production, serve `dist/` separately and proxy `/api` to the backend.
+
+## Add the AI (optional)
+
+Copy [`.env.example`](.env.example) to `.env`, fill in the keys you have, and restart the development server.
+
+```dotenv
+ELEVENLABS_API_KEY=
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash-lite
+PORT=3001
 ```
 
-`npm run start` starts only the backend; serve `dist` separately and proxy `/api` to it for a self-hosted production deployment.
+| Variable | Unlocks |
+| :--- | :--- |
+| `ELEVENLABS_API_KEY` | Server-side speech transcription and spoken-language auto-detection |
+| `GEMINI_API_KEY` | Professional generation, translation, contextual follow-ups, and revisions |
+| `GEMINI_MODEL` | Generation model override; use a model supported by your account |
+| `PORT` | Local API port; defaults to `3001` |
 
-## Two independent enhancements
+Keep keys **server-side**. Never prefix them with `VITE_`, add them to frontend code, or commit `.env`. If you change the API port, update the proxy target in [`vite.config.ts`](vite.config.ts) too.
 
-Copy `.env.example` to `.env` and fill only the keys you have. Restart the dev server after changing environment variables.
+<details>
+<summary><strong>Under the hood: provider contracts</strong></summary>
 
-| Variable             | Purpose                                                                      |
-| -------------------- | ---------------------------------------------------------------------------- |
-| `ELEVENLABS_API_KEY` | Server-only speech transcription                                             |
-| `GEMINI_API_KEY`     | Server-only professional generation, translation, follow-ups and revisions   |
-| `GEMINI_MODEL`       | Configurable supported generation model; defaults to `gemini-3.5-flash-lite` |
-| `PORT`               | Local backend port, defaults to 3001                                         |
+ElevenLabs receives multipart audio at its speech-to-text endpoint using `model_id=scribe_v2`, an optional ISO language hint, and `tag_audio_events=false`. The recorder negotiates WebM/Opus, MP4, or Ogg based on browser support and retains the original media type. Local uploads are limited to **12 MB**, and each recording stops after **three minutes**. Hosting limits can be lower. Auto-detect is offered only with ElevenLabs.
 
-Never prefix secrets with `VITE_`, put them into frontend code, or commit `.env`.
+Gemini uses `generateContent` with JSON output and a JSON Schema derived from Zod. Letters are validated on both the server and client. Model availability depends on the provider account; override `GEMINI_MODEL` when needed.
 
-ElevenLabs is called at `POST https://api.elevenlabs.io/v1/speech-to-text` with multipart `file`, `model_id=scribe_v2`, optional ISO language hint, and `tag_audio_events=false`. The recorder negotiates WebM/Opus, MP4 or Ogg based on browser support. Its original media type is retained. The server limits audio to 12 MB, and the UI stops each recording after three minutes. Auto-detect is offered only with ElevenLabs.
+</details>
 
-Gemini uses `generateContent` with JSON MIME type and a JSON Schema derived from Zod. All returned letters are validated on both the server and client. Model availability may vary by account; choose a supported model via `GEMINI_MODEL` if needed.
+## Built with
 
-Integration references checked during implementation:
-
-- [ElevenLabs batch transcription](https://elevenlabs.io/docs/api-reference/speech-to-text/convert)
-- [Gemini structured output](https://ai.google.dev/gemini-api/docs/structured-output)
-- [Gemini model catalogue](https://ai.google.dev/gemini-api/docs/models)
-
-## Standard mode
-
-The complete keyless workflow is: choose a category → choose a spoken detail → dictate or type → review captured details → prepare a template letter → fill missing details or skip with placeholders → review/edit → export.
-
-Browser Web Speech recognition supplies actual recognised speech. If unsupported, denied or offline, every field can be typed. Guided recording assigns each answer to the selected detail and advances to the next question. Questions can be read aloud. You may answer everything using multiple recordings without typing. The review form lets you correct or replace details at any time.
-
-Eight category-specific templates are supplied in English, Hindi and Gujarati. Standard mode **does not infer facts from arbitrary narrative, translate supplied details, or perform free-form voice revisions**. It keeps details exactly as provided and wraps them in the selected language's formal template. Speak/type facts in your intended document language. Missing essential facts prompt follow-ups; skipping uses explicit placeholders. No fake transcript or AI result is used. The landing illustration is labelled as an example.
-
-When Gemini is configured, narrative speech is professionally restructured, follow-up answers are accumulated, and the current letter is supplied for revisions. Enhanced speech and generation are independently available. The standard-mode switch can be used when providers fail or run out of quota.
-
-## Documents
-
-### Conversational follow-ups
-
-Missing details are asked one at a time in the voice studio. Each question scrolls into view together with the microphone. The microphone automatically starts after the question's final spoken passage ends, and the interface shows “Your turn—answer now.” Press **Finish answer** to submit a recording; the next question is then read automatically. After the last answer, **Use my answers** prepares the letter with the accumulated context.
-
-**Type my answer instead** provides an inline answer field, and **Skip and use placeholders** ends the remaining questions with marked missing details. Cancelling, changing language/mode, skipping or leaving the studio cancels pending automatic recording. Browser permission and speech-recognition restrictions still apply; blocked or unavailable access retains manual controls. No recording is started while a question is being read, and failed speech playback falls back to manual answering.
-
-Letters place the date at the top-right, followed by a localized recipient heading (`To,` in English), then the recipient's designation, supplied personal name, institution and address. The preview/PDF and Word export use the same date-first ordering; Word explicitly right-aligns its first paragraph. Principal titles explicitly supplied on a separate line in standard mode are placed before the name; no recipient name or role is fabricated.
-
-Read aloud waits for the browser's voice list and prefers natural/neural voices matching the selected language, with a preference for Indian locales. It uses a slightly gentler reading rate and shorter passages for long letters. Stop reading also cancels pending voice loading and subsequent passages. Actual sound quality depends on the voices installed or provided by the browser.
-
-PDF is a genuine A4 PDF downloaded with jsPDF. Its letter blocks are rendered by the browser using html2canvas-pro after font loading, so Devanagari/Gujarati shaping uses the browser’s shaping engine. Blocks paginate with margins and no BolPatra branding. PDF text is rasterised rather than selectable; extremely long individual paragraphs may split at a page boundary. Word export uses the `docx` library and contains editable Unicode text, A4 layout, consistent spacing and category-specific content. For Indic text, the recipient needs appropriate Noto fonts or a compatible font fallback in their Word installation.
-
-Both export libraries load only when needed. Preview uses responsive paper proportions, while PDF output remains A4 regardless of viewport. A manual editor exposes each letter field, and revision history supports undo. Regeneration rebuilds the letter from confirmed source facts; manually edited content is preserved in history so it can be restored with Undo.
-
-## Privacy
-
-Drafts are stored only in React memory, never localStorage or a database. Clearing a draft or reloading removes it. Audio tracks and AudioContext are released on stop, cancellation and unmount. The backend uses memory uploads only, no audio files. It never logs transcripts or letter content. API responses use `Cache-Control: no-store`.
-
-Browser recognition may send speech to the browser vendor. Enhanced audio goes to ElevenLabs, and generation text goes to Google. Their retention policies apply; no promise is made that external providers retain nothing. Read aloud uses the browser's installed voices and may depend on system services.
-
-## Deployment on Vercel
-
-1. Push this folder to your GitHub repository; do not include secrets or `node_modules`.
-2. Import the repository into Vercel. Use the Vite framework preset, `npm run build`, output `dist`.
-3. The included `api/index.ts` exports the Express API as a serverless function. `vercel.json` routes API requests and provides the SPA fallback.
-4. Optionally set server environment variables in Vercel and redeploy. Standard mode works without them.
-5. Use the HTTPS deployment URL for recording. Keep recordings short enough for your hosting plan's upload and request duration limits (Vercel may enforce a smaller body limit than the local 12 MB limit).
-
-For public production beyond a hackathon, add a host-level rate limit / abuse protection and provider spending caps before exposing funded API keys. No authentication or tracking has been added to this prototype.
-
-### If Vercel reports `ERR_MODULE_NOT_FOUND`
-
-Backend source imports use `.js` extensions even though the source files are TypeScript. TypeScript and the local `tsx` runner resolve those imports to the `.ts` source during development; emitted JavaScript then points at the deployed `.js` files. Do not change these backend imports back to `.ts`.
-
-`npm test` includes a deployment regression check that compiles the API using `tsconfig.server.json`, loads it in plain Node without a TypeScript loader, and verifies `/api/config` returns 200. After pushing a fix, deploy the new commit on Vercel and check `https://YOUR-DOMAIN/api/config`. No separate Render service is required for this architecture.
-
-## Project structure
+| Layer | Tools |
+| :--- | :--- |
+| Interface | React 19 · TypeScript · Vite · Tailwind CSS |
+| Visuals and motion | Motion · Paper Design shaders · Lucide · Instrument Serif · Inter · Noto fonts |
+| API and contracts | Express · Multer · Zod |
+| Optional intelligence | Gemini · ElevenLabs |
+| Documents | jsPDF · html2canvas-pro · docx |
+| Deployment | Vercel frontend + Express serverless entry |
 
 ```text
-api/                 Vercel entry point
-server/              Express API and local startup
-shared/letter.ts     Zod contracts, categories, localised templates
-src/components/      Landing, recorder and document presentation
-src/hooks/           Microphone lifecycle and recognition
-src/services/        API client and lazy document exports
-tests/               Template contracts and keyless API checks
+BolPatra
+├── api/                   Vercel serverless entry point
+├── server/                Express routes and local startup
+├── shared/                Letter schemas, languages, and templates
+├── src/
+│   ├── components/        Landing page, voice studio, and letter review
+│   ├── hooks/             Recording and microphone lifecycle
+│   ├── services/          API client, speech, questions, and exports
+│   └── i18n.tsx           English, Hindi, and Gujarati interface copy
+├── tests/                 Letter, speech, follow-up, and deployment checks
+├── docs/                  README artwork
+└── QA.md                  Verification notes and limitations
 ```
 
-## Verification and limitations
+## Your words, handled thoughtfully
 
-See `QA.md` for checks actually run in the implementation environment. Provider calls require real keys. Live microphone capture requires user permission and a physical microphone; automated input does not establish recognition quality. Regional speech support and read-aloud voices depend on browser, operating system and provider availability. Browser recognition can need a network connection even in standard mode. Mixed-language recognition is best attempted in enhanced mode using auto-detect.
+- **Drafts stay in React memory.** No localStorage or draft database. Reloading or clearing removes the draft.
+- **Audio uploads stay in server memory.** The backend does not save audio files or log transcripts and letter content. Microphone tracks and audio contexts are released on stop, cancellation, and unmount. API responses use `Cache-Control: no-store`.
+- **Providers have their own policies.** Browser recognition may send speech to the browser vendor. Enhanced audio goes to ElevenLabs; generation text goes to Google. Their data and retention policies apply.
+- **Read aloud uses browser voices.** Availability and quality depend on the browser, operating system, and voice services.
 
-The UI respects reduced motion, provides visible keyboard focus, accessible recording controls, status announcements, optional manual input, and layouts for phones/tablets/desktops. The app-language control switches the main interface between English, Hindi and Gujarati and defaults the spoken language to that choice. Spoken language and document language can then be selected independently. AI follow-up questions use the spoken language, including normalized ElevenLabs language detection in auto mode; letter fields use the document language. Review has its own document-language selector, so changing the interface language does not rewrite the letter. AI mode translates existing letters; standard mode changes template wording and preserves entered facts in their original language.
+## Ship it
 
-Buttons have pointer-position ink-ripple feedback and keyboard press feedback. Language summaries and document language changes use short Motion transitions. Reduced-motion users receive the same functionality without those movement effects.
+### Deploy on Vercel
+
+1. Import this repository into Vercel.
+2. Select the **Vite** preset, build command **`npm run build`**, and output directory **`dist`**.
+3. Keep [`api/index.ts`](api/index.ts) and [`vercel.json`](vercel.json): they provide the Express serverless API and SPA routing.
+4. Add optional provider keys as server environment variables, then deploy.
+5. Open the HTTPS URL and check **`/api/config`** to confirm API availability.
+
+Standard mode works without provider keys. No separate Render service is required. Keep recordings within your hosting plan's upload and request-duration limits; these may be lower than the local 12 MB limit. Before a wider public launch with funded keys, add host-level rate limiting and provider spending caps.
+
+<details>
+<summary><strong>Troubleshooting: ERR_MODULE_NOT_FOUND on Vercel</strong></summary>
+
+Backend TypeScript imports intentionally use **`.js` extensions**. TypeScript and `tsx` resolve these to source files during development; compiled JavaScript resolves them to deployed `.js` files. Keep those extensions.
+
+The deployment regression test compiles the API with `tsconfig.server.json`, loads it in plain Node without a TypeScript loader, and checks that `/api/config` returns `200`.
+
+</details>
+
+<details>
+<summary><strong>Document fidelity and export details</strong></summary>
+
+Letters use a date-first layout: date, localized recipient heading, designation, supplied name, institution, and address. Word right-aligns the date. Explicitly supplied principal titles on separate lines in standard mode are placed before the name; the renderer does not invent recipient names or roles.
+
+PDF export renders letter blocks after font loading using the browser's font-shaping engine, then places them on A4 pages with margins. This supports Devanagari and Gujarati shaping. **PDF text is rasterized, rather than selectable**, and very long paragraphs may split across pages. The preview stays responsive while exported pages remain A4.
+
+Word export contains editable Unicode text. Indic text needs appropriate Noto fonts or compatible fallbacks on the recipient's system. Export libraries load on demand.
+
+Manual edits are retained in revision history. Regeneration rebuilds from confirmed source facts, and Undo can restore a previous version.
+
+Read aloud waits for available voices and prefers natural/neural voices matching the selected language and Indian locale. Long letters are split into shorter passages. Stopping playback cancels pending voice loading and subsequent passages.
+
+</details>
+
+## Verification and practical limits
+
+See [`QA.md`](QA.md) for implementation verification notes. Automated checks cover templates, API response contracts, conversational turn handling, speech playback, and compiled deployment behavior. Real provider quality requires valid keys, and microphone quality requires a physical device and user permission.
+
+The interface supports keyboard focus, status announcements, manual input, responsive layouts, and reduced motion. Spoken language, document language, and interface language can be selected separately; changing the interface does not rewrite an existing letter. AI follow-ups use the spoken language; letter fields use the document language.
+
+Speech recognition, regional voices, and mixed-language input depend on browser and provider support. Enhanced auto-detection is available with ElevenLabs. This prototype does not include authentication or tracking.
+
+---
+
+<div align="center">
+
+**A little voice. A world of possibility.**
+
+Built for everyday access, one letter at a time.
+
+[Explore the code](src/) · [Review verification notes](QA.md) · [Report an issue](https://github.com/parth-0702/WisprFlow-Hackthon/issues)
+
+</div>
