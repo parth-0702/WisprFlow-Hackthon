@@ -1,7 +1,7 @@
 import express from 'express';
 import multer from 'multer';
 import { z } from 'zod';
-import { categories, factsSchema, letterSchema } from '../shared/letter.ts';
+import { categories, factsSchema, letterSchema } from '../shared/letter.js';
 export const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '96kb' }));

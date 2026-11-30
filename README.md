@@ -78,6 +78,12 @@ Browser recognition may send speech to the browser vendor. Enhanced audio goes t
 
 For public production beyond a hackathon, add a host-level rate limit / abuse protection and provider spending caps before exposing funded API keys. No authentication or tracking has been added to this prototype.
 
+### If Vercel reports `ERR_MODULE_NOT_FOUND`
+
+Backend source imports use `.js` extensions even though the source files are TypeScript. TypeScript and the local `tsx` runner resolve those imports to the `.ts` source during development; emitted JavaScript then points at the deployed `.js` files. Do not change these backend imports back to `.ts`.
+
+`npm test` includes a deployment regression check that compiles the API using `tsconfig.server.json`, loads it in plain Node without a TypeScript loader, and verifies `/api/config` returns 200. After pushing a fix, deploy the new commit on Vercel and check `https://YOUR-DOMAIN/api/config`. No separate Render service is required for this architecture.
+
 ## Project structure
 
 ```text

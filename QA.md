@@ -1,5 +1,11 @@
 # Verification record
 
+## Backend deployment fix — 30 November 2026
+
+The supplied Vercel runtime log showed `ERR_MODULE_NOT_FOUND` for `/var/task/server/app.ts`, imported by emitted `api/index.js`. Backend imports now reference their `.js` output names, including the transitive shared-schema import. A dedicated NodeNext compiler configuration checks the backend's native ESM imports.
+
+All 12 tests and the production build passed after this change. The new deployment regression test emits JavaScript into a temporary project directory, starts the compiled API entry with plain Node and no TypeScript loader, and confirms `/api/config` returns 200. The emitted test directory is removed afterward. This verifies the local fix; production verification requires deploying the updated commit to Vercel.
+
 Checks performed locally on 29 November 2026. This record distinguishes real browser checks from provider contract tests.
 
 ## Passed
