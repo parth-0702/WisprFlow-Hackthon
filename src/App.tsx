@@ -1,18 +1,16 @@
 import {
-  AudioLines,
   Check,
   ChevronDown,
   ChevronLeft,
   Feather,
   Globe2,
   LoaderCircle,
-  MessageSquareWarning,
   ShieldCheck,
   Trash2,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   buildLocalLetter,
   categories,
@@ -26,13 +24,19 @@ import {
   type Letter,
 } from '../shared/letter';
 import { Landing } from './components/Landing';
+import { AppEntrance } from './components/AppEntrance';
+import { BrandMark } from './components/BrandMark';
 import { LetterSelection } from './components/LetterSelection';
 import { ReviewWorkspace } from './components/ReviewWorkspace';
 import { VoiceStudio } from './components/VoiceStudio';
 import { generate, request } from './services/api';
+import { BrowserSpeaker } from './services/speech';
+import { appendAnswer, type QuestionTurn } from './services/questionTurn';
 
 type View = 'home' | 'select' | 'speak' | 'review';
 export default function App() {
+  const [entranceComplete, setEntranceComplete] = useState(false);
+  const finishEntrance = useCallback(() => setEntranceComplete(true), []);
   const [view, setView] = useState<View>('home'),
     [category, setCategory] = useState<Category | null>(null),
     [language, setLanguage] = useState<Language>('en'),
@@ -47,13 +51,16 @@ export default function App() {
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
-    [questions, setQuestions] = useState<string[]>([]),
+    [questions, setQuestions] = useState<QuestionTurn[]>([]),
+    [answeredQuestions, setAnsweredQuestions] = useState(false),
     [edit, setEdit] = useState(false),
     [voiceEdit, setVoiceEdit] = useState(false),
     [instruction, setInstruction] = useState(''),
     [privacy, setPrivacy] = useState(false);
   const documentRef = useRef<HTMLElement>(null),
     headingRef = useRef<HTMLDivElement>(null);
+  const speaker = useRef<BrowserSpeaker | null>(null);
+  const questionSequence = useRef(0);
   const ai = config.generation && !standard,
     stt = config.transcription && !standard;
   const selected = categories.find((c) => c.id === category);
@@ -61,10 +68,10 @@ export default function App() {
     request<typeof config>('config')
       .then(setConfig)
       .catch(() => setNotice('Backend unavailable. Standard mode is ready to use.'));
-    return () => window.speechSynthesis?.cancel();
+    return () => speaker.current?.stop();
   }, []);
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!(view === 'speak' && questions.length)) window.scrollTo({ top: 0, behavior: 'instant' });
     headingRef.current?.focus({ preventScroll: true });
   }, [view]);
   useEffect(() => {
@@ -72,38 +79,75 @@ export default function App() {
     const timer = setTimeout(() => setNotice(''), 5500);
     return () => clearTimeout(timer);
   }, [notice]);
-  function speak(text: string, speechLanguage: Language = language) {
+  function speak(
+    text: string,
+    speechLanguage: Language = language,
+    onComplete?: () => void,
+    onFailure?: () => void,
+  ) {
     if (!('speechSynthesis' in window)) {
       setNotice('Read aloud is not supported in this browser.');
+      onFailure?.();
       return;
     }
-    speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = `${speechLanguage}-IN`;
-    const voice = speechSynthesis.getVoices().find((v) => v.lang.startsWith(speechLanguage));
-    if (voice) utterance.voice = voice;
-    speechSynthesis.speak(utterance);
+    speaker.current ??= new BrowserSpeaker(window.speechSynthesis);
+    void speaker.current.speak(
+      text,
+      speechLanguage,
+      (message) => {
+        setNotice(message);
+        onFailure?.();
+      },
+      onComplete,
+    );
+  }
+  function stopSpeaking() {
+    speaker.current?.stop();
   }
   function navigate(next: View) {
     if (busy) return;
+    stopSpeaking();
+    setQuestions([]);
     setError('');
     setView(next);
   }
   function append(text: string) {
-    setTranscript((t) => [t, text].filter(Boolean).join('\n'));
+    const current = questions[0];
+    setTranscript((t) => appendAnswer(t, text, current));
     if (!ai) {
-      setFacts((f) => ({ ...f, [field]: [f[field], text].filter(Boolean).join(' ') }));
-      const keys = Object.keys(factQuestions) as (keyof Facts)[];
-      const next = keys[keys.indexOf(field) + 1];
-      if (next) {
-        setField(next);
-        const speechLanguage = spoken === 'hi' || spoken === 'gu' ? spoken : 'en';
-        speak(questionTranslations[speechLanguage][next], speechLanguage);
-      }
+      const answerField = current?.field || field;
+      setFacts((f) => ({ ...f, [answerField]: [f[answerField], text].filter(Boolean).join(' ') }));
     }
+    if (current) {
+      const remaining = questions.slice(1);
+      setQuestions(remaining);
+      if (remaining[0]?.field) setField(remaining[0].field);
+      if (!remaining.length) setAnsweredQuestions(true);
+    } else if (!ai) {
+      const keys = Object.keys(factQuestions) as (keyof Facts)[];
+      askFields(keys.slice(keys.indexOf(field) + 1).filter((key) => !facts[key].trim()));
+    }
+  }
+  function askFields(fields: (keyof Facts)[]) {
+    const speechLanguage = spoken === 'hi' || spoken === 'gu' ? spoken : 'en';
+    setAnsweredQuestions(false);
+    setQuestions(
+      fields.map((key, index) => ({
+        id: ++questionSequence.current,
+        text: questionTranslations[speechLanguage][key],
+        language: speechLanguage,
+        field: key,
+        position: index + 1,
+        total: fields.length,
+      })),
+    );
+    if (fields[0]) setField(fields[0]);
   }
   async function prepare(skipMissing = false, revision?: string, targetLanguage = language) {
     if (!category) return;
+    stopSpeaking();
+    setQuestions([]);
+    setAnsweredQuestions(false);
     setBusy(true);
     setError('');
     try {
@@ -119,8 +163,21 @@ export default function App() {
           })
         : buildLocalLetter(category, targetLanguage, facts);
       if (result.followUpQuestions.length && !skipMissing) {
-        setQuestions(result.followUpQuestions);
-        speak(result.followUpQuestions[0]);
+        if (!ai) {
+          askFields(result.missingFields.filter((key): key is keyof Facts => key in emptyFacts));
+        } else {
+          setQuestions(
+            result.followUpQuestions
+              .filter((q) => q.trim())
+              .map((text, index) => ({
+                id: ++questionSequence.current,
+                text,
+                language: result.language,
+                position: index + 1,
+                total: result.followUpQuestions.length,
+              })),
+          );
+        }
         setView('speak');
         return;
       }
@@ -154,12 +211,13 @@ export default function App() {
   }
   function reset() {
     if (busy) return;
-    speechSynthesis?.cancel();
+    stopSpeaking();
     setTranscript('');
     setFacts({ ...emptyFacts });
     setLetter(null);
     setHistory([]);
     setQuestions([]);
+    setAnsweredQuestions(false);
     setCategory(null);
     setField('purpose');
     setEdit(false);
@@ -174,15 +232,13 @@ export default function App() {
   }
   return (
     <div className="app-shell">
+      <AppEntrance onComplete={finishEntrance} />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
       <header className="site-header">
         <button className="brand" onClick={() => navigate('home')} aria-label="BolPatra home">
-          <span className="brand-mark">
-            <MessageSquareWarning size={25} strokeWidth={1.4} />
-            <AudioLines className="brand-wave" size={15} />
-          </span>
+          <BrandMark />
           <span>
             bolpatra<span className="brand-period">.</span>
           </span>
@@ -238,7 +294,7 @@ export default function App() {
       </header>
       <main id="main" ref={headingRef} tabIndex={-1}>
         {view === 'home' ? (
-          <Landing onStart={() => navigate('select')} />
+          <Landing onStart={() => navigate('select')} entranceDelay={entranceComplete ? 0 : 0.95} />
         ) : (
           <>
             <div className="workflow-top">
@@ -293,7 +349,14 @@ export default function App() {
                   : 'Guided dictation & local templates. Translation and free-form rewriting require AI mode.'}
               </span>
               {config.generation && (
-                <button onClick={() => setStandard((s) => !s)} disabled={busy}>
+                <button
+                  onClick={() => {
+                    setQuestions([]);
+                    stopSpeaking();
+                    setStandard((s) => !s);
+                  }}
+                  disabled={busy}
+                >
                   Use {ai ? 'standard' : 'AI'} mode
                 </button>
               )}
@@ -319,12 +382,22 @@ export default function App() {
                     stt={stt}
                     selected={selected}
                     spoken={spoken}
-                    setSpoken={setSpoken}
+                    setSpoken={(value) => {
+                      setQuestions([]);
+                      stopSpeaking();
+                      setSpoken(value);
+                    }}
                     language={language}
                     setLanguage={setLanguage}
                     field={field}
-                    setField={setField}
+                    setField={(value) => {
+                      setQuestions([]);
+                      stopSpeaking();
+                      setField(value);
+                    }}
                     questions={questions}
+                    answeredQuestions={answeredQuestions}
+                    askField={(key) => askFields([key])}
                     prepare={prepare}
                     append={append}
                     transcript={transcript}
@@ -333,6 +406,7 @@ export default function App() {
                     setFacts={setFacts}
                     busy={busy}
                     speak={speak}
+                    stopSpeaking={stopSpeaking}
                   />
                 )}
                 {view === 'review' && letter && (
@@ -352,6 +426,7 @@ export default function App() {
                     setNotice={setNotice}
                     setError={setError}
                     speak={speak}
+                    stopSpeaking={stopSpeaking}
                     prepare={prepare}
                     reset={reset}
                     voiceEdit={voiceEdit}

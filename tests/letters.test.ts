@@ -7,7 +7,46 @@ import {
   emptyFacts,
   letterSchema,
   letterText,
+  recipientBlock,
 } from '../shared/letter.ts';
+
+test('letter begins with To, designation, name and institution before the date', () => {
+  const letter = {
+    ...buildLocalLetter('permission', 'en', { ...emptyFacts, recipient: 'The Principal' }),
+    recipientName: 'Dr. Mira Patel',
+    recipientOrganization: 'Example College',
+  };
+  assert.equal(recipientBlock(letter), 'To,\nThe Principal\nDr. Mira Patel\nExample College');
+  assert.ok(
+    letterText(letter).startsWith(
+      'To,\nThe Principal\nDr. Mira Patel\nExample College\n\n' + letter.date,
+    ),
+  );
+});
+
+test('provided principal title is placed before a name in standard multiline input', () => {
+  const letter = buildLocalLetter('permission', 'en', {
+    ...emptyFacts,
+    recipient: 'To,\nDr. Mira Patel\nPrincipal\nExample College',
+  });
+  assert.equal(recipientBlock(letter), 'To,\nThe Principal\nDr. Mira Patel\nExample College');
+  const other = buildLocalLetter('request', 'en', { ...emptyFacts, recipient: 'The Manager' });
+  assert.equal(recipientBlock(other), 'To,\nThe Manager');
+});
+
+test('regional recipient headings preserve supplied details without inventing a name', () => {
+  for (const [language, heading] of [
+    ['hi', 'सेवा में,'],
+    ['gu', 'પ્રતિ,'],
+  ] as const) {
+    const letter = buildLocalLetter('permission', language, {
+      ...emptyFacts,
+      recipient: 'Example College',
+    });
+    assert.equal(recipientBlock(letter), `${heading}\nExample College`);
+    assert.equal(letter.recipientName, '');
+  }
+});
 test('all categories produce validated letters in all supported languages', () => {
   for (const c of categories)
     for (const language of ['en', 'hi', 'gu'] as const) {

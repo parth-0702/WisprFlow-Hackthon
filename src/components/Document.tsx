@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import type { Letter } from '../../shared/letter';
+import { recipientBlock, type Letter } from '../../shared/letter';
 export const Document = forwardRef<HTMLElement, { letter: Letter }>(({ letter: l }, ref) => (
   <article
     ref={ref}
@@ -7,12 +7,8 @@ export const Document = forwardRef<HTMLElement, { letter: Letter }>(({ letter: l
     lang={l.language}
     aria-label="Letter preview"
   >
+    <p className="letter-recipient">{recipientBlock(l)}</p>
     <p className="letter-date">{l.date}</p>
-    <p>
-      {[l.recipientName, l.recipientDesignation, l.recipientOrganization, l.recipientAddress]
-        .filter(Boolean)
-        .join('\n')}
-    </p>
     <p className="letter-subject">{l.subject}</p>
     <p>{l.salutation}</p>
     {l.bodyParagraphs.map((p, i) => (

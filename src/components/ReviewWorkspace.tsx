@@ -46,6 +46,7 @@ interface Props {
   setNotice: Setter<string>;
   setError: Setter<string>;
   speak: (text: string) => void;
+  stopSpeaking: () => void;
   prepare: Prepare;
   reset: () => void;
   voiceEdit: boolean;
@@ -72,6 +73,7 @@ export function ReviewWorkspace({
   setNotice,
   setError,
   speak,
+  stopSpeaking,
   prepare,
   reset,
   voiceEdit,
@@ -167,7 +169,7 @@ export function ReviewWorkspace({
             <button onClick={() => speak(letterText(letter))}>
               <Volume2 size={16} /> Read aloud
             </button>
-            <button onClick={() => speechSynthesis.cancel()}>
+            <button onClick={stopSpeaking}>
               <SquareIcon /> Stop reading
             </button>
             <button onClick={() => void prepare(true)} disabled={busy}>

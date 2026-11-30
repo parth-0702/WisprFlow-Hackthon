@@ -58,6 +58,16 @@ When Gemini is configured, narrative speech is professionally restructured, foll
 
 ## Documents
 
+### Conversational follow-ups
+
+Missing details are asked one at a time in the voice studio. Each question scrolls into view together with the microphone. The microphone automatically starts after the question's final spoken passage ends, and the interface shows “Your turn—answer now.” Press **Finish answer** to submit a recording; the next question is then read automatically. After the last answer, **Use my answers** prepares the letter with the accumulated context.
+
+**Type my answer instead** provides an inline answer field, and **Skip and use placeholders** ends the remaining questions with marked missing details. Cancelling, changing language/mode, skipping or leaving the studio cancels pending automatic recording. Browser permission and speech-recognition restrictions still apply; blocked or unavailable access retains manual controls. No recording is started while a question is being read, and failed speech playback falls back to manual answering.
+
+Letters open with a localized recipient heading (`To,` in English), followed by the recipient's designation, supplied personal name, institution and address. The date follows that block. Preview, copied text and document exports share this ordering. Principal titles explicitly supplied on a separate line in standard mode are placed before the name; no recipient name or role is fabricated.
+
+Read aloud waits for the browser's voice list and prefers natural/neural voices matching the selected language, with a preference for Indian locales. It uses a slightly gentler reading rate and shorter passages for long letters. Stop reading also cancels pending voice loading and subsequent passages. Actual sound quality depends on the voices installed or provided by the browser.
+
 PDF is a genuine A4 PDF downloaded with jsPDF. Its letter blocks are rendered by the browser using html2canvas-pro after font loading, so Devanagari/Gujarati shaping uses the browser’s shaping engine. Blocks paginate with margins and no BolPatra branding. PDF text is rasterised rather than selectable; extremely long individual paragraphs may split at a page boundary. Word export uses the `docx` library and contains editable Unicode text, A4 layout, consistent spacing and category-specific content. For Indic text, the recipient needs appropriate Noto fonts or a compatible font fallback in their Word installation.
 
 Both export libraries load only when needed. Preview uses responsive paper proportions, while PDF output remains A4 regardless of viewport. A manual editor exposes each letter field, and revision history supports undo. Regeneration rebuilds the letter from confirmed source facts; manually edited content is preserved in history so it can be restored with Undo.

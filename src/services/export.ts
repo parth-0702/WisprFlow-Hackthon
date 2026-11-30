@@ -1,4 +1,4 @@
-import type { Letter } from '../../shared/letter';
+import { recipientBlock, type Letter } from '../../shared/letter';
 function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -35,12 +35,8 @@ export async function downloadDocx(l: Letter) {
           },
         },
         children: [
+          p(recipientBlock(l)),
           p(l.date),
-          p(
-            [l.recipientName, l.recipientDesignation, l.recipientOrganization, l.recipientAddress]
-              .filter(Boolean)
-              .join('\n'),
-          ),
           p(l.subject, true),
           p(l.salutation),
           ...l.bodyParagraphs.map((t) => p(t)),

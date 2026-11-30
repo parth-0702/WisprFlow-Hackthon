@@ -1,5 +1,15 @@
 # Verification record
 
+## Conversational follow-ups — 30 November 2026
+
+All 27 automated tests and the production build passed. New tests cover automatic microphone activation only after speech completion, duplicate/stale completion callbacks, cancellation, speech failure, manual fallback and preserving question/answer context. Speech completion is tested across multiple passages.
+
+In the local browser, a missing-detail question scrolled into view together with its microphone. After question playback, the UI automatically entered “Opening your microphone…” without pressing the microphone button. Permission remained pending in the in-app browser, so physical audio capture was not verified. The typing fallback cancelled that request, advanced from question 1 to question 2, retained both answers in the correct fields, and produced a letter containing the original request and supplied details through **Use my answers**. The narrow-screen question layout was visually inspected.
+
+## Recipient opening and read-aloud refinement — 30 November 2026
+
+The letter preview was inspected with supplied test details and correctly began `To, → The Principal → Dr. Mira Patel → Example College`, followed by the date. The shared recipient formatter is used by preview, clipboard and Word export; PDF renders the preview. All 20 tests and the production build passed, including natural voice selection, deferred voice loading, passage playback, cancellation and recipient ordering/localization. Tests use mocked speech engines and do not establish subjective audio quality. A browser export recheck timed out and produced no new download, so a new PDF/Word export verification is not claimed for this refinement.
+
 ## Backend deployment fix — 30 November 2026
 
 The supplied Vercel runtime log showed `ERR_MODULE_NOT_FOUND` for `/var/task/server/app.ts`, imported by emitted `api/index.js`. Backend imports now reference their `.js` output names, including the transitive shared-schema import. A dedicated NodeNext compiler configuration checks the backend's native ESM imports.

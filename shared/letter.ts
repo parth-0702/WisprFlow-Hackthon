@@ -238,12 +238,30 @@ export function buildLocalLetter(category: Category, language: Language, facts: 
     followUpQuestions: missingFields.map((k) => questionTranslations[language][k]),
   });
 }
+export function recipientBlock(l: Letter) {
+  const heading = { en: 'To,', hi: 'सेवा में,', gu: 'પ્રતિ,' }[l.language];
+  const lines = [
+    l.recipientDesignation,
+    l.recipientName,
+    l.recipientOrganization,
+    l.recipientAddress,
+  ]
+    .flatMap((value) => value.split('\n'))
+    .map((line) => line.trim())
+    .filter((line) => line && !/^(?:to|सेवा में|પ્રતિ)\s*[,ः:]?$/i.test(line))
+    .map((line) =>
+      l.language === 'en' && /^principal[,\s]*$/i.test(line) ? 'The Principal' : line,
+    );
+  const principal = lines.findIndex((line) =>
+    /^(?:the\s+principal\b|principal\b|प्रधानाचार्य|प्राचार्य|आचार्य|આચાર્ય)/i.test(line),
+  );
+  if (principal > 0) lines.unshift(...lines.splice(principal, 1));
+  return [heading, ...lines].join('\n');
+}
 export function letterText(l: Letter) {
   return [
+    recipientBlock(l),
     l.date,
-    [l.recipientName, l.recipientDesignation, l.recipientOrganization, l.recipientAddress]
-      .filter(Boolean)
-      .join('\n'),
     l.subject,
     l.salutation,
     ...l.bodyParagraphs,

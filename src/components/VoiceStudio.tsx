@@ -1,12 +1,4 @@
-import {
-  ChevronDown,
-  CircleHelp,
-  Feather,
-  FileText,
-  LoaderCircle,
-  ShieldCheck,
-  Volume2,
-} from 'lucide-react';
+import { ChevronDown, Feather, FileText, LoaderCircle, ShieldCheck, Volume2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { Dispatch, SetStateAction } from 'react';
 import {
@@ -17,6 +9,7 @@ import {
   type Language,
 } from '../../shared/letter';
 import { Recorder } from './Recorder';
+import type { QuestionTurn, ReadQuestion } from '../services/questionTurn';
 type Setter<T> = Dispatch<SetStateAction<T>>;
 type Selected = (typeof categories)[number] | undefined;
 type Prepare = (
@@ -35,7 +28,9 @@ interface Props {
   setLanguage: Setter<Language>;
   field: keyof Facts;
   setField: Setter<keyof Facts>;
-  questions: string[];
+  questions: QuestionTurn[];
+  answeredQuestions: boolean;
+  askField: (field: keyof Facts) => void;
   prepare: Prepare;
   append: (text: string) => void;
   transcript: string;
@@ -43,7 +38,8 @@ interface Props {
   facts: Facts;
   setFacts: Setter<Facts>;
   busy: boolean;
-  speak: (text: string, language?: Language) => void;
+  speak: ReadQuestion;
+  stopSpeaking: () => void;
 }
 export function VoiceStudio({
   ai,
@@ -56,6 +52,8 @@ export function VoiceStudio({
   field,
   setField,
   questions,
+  answeredQuestions,
+  askField,
   prepare,
   append,
   transcript,
@@ -64,6 +62,7 @@ export function VoiceStudio({
   setFacts,
   busy,
   speak,
+  stopSpeaking,
 }: Props) {
   const speechLanguage = spoken === 'hi' || spoken === 'gu' ? spoken : 'en';
   const prompts = questionTranslations[speechLanguage];
@@ -125,13 +124,13 @@ export function VoiceStudio({
               </span>
             </label>
           </div>
-          {!ai && (
+          {!ai && !questions.length && (
             <div className="guided-question">
               <div className="guided-top">
                 <span>GUIDED DICTATION</span>
                 <button
                   className="icon-button"
-                  onClick={() => speak(prompts[field], speechLanguage)}
+                  onClick={() => askField(field)}
                   aria-label="Read question aloud"
                 >
                   <Volume2 size={16} />
@@ -151,27 +150,26 @@ export function VoiceStudio({
               </select>
             </div>
           )}
-          {questions.length > 0 && (
-            <div className="follow-up">
-              <CircleHelp size={20} />
-              <div>
-                <strong>Just a few details to make it yours.</strong>
-                {questions.map((q) => (
-                  <p key={q}>{q}</p>
-                ))}
-                <button className="text-link" onClick={() => void prepare(true)}>
-                  Skip and use marked placeholders
-                </button>
-              </div>
-            </div>
-          )}
           <Recorder
             key={`${stt}-${spoken}`}
             enhanced={stt}
             language={spoken}
             onTranscript={append}
             hasText={!!transcript}
+            question={questions[0]}
+            readQuestion={speak}
+            stopSpeaking={stopSpeaking}
+            onSkip={() => void prepare(true)}
+            disabled={busy}
           />
+          {answeredQuestions && !questions.length && (
+            <div className="answers-ready" role="status">
+              <p>Your answers are captured. Let’s put them into your letter.</p>
+              <button className="button primary" disabled={busy} onClick={() => void prepare()}>
+                <Feather size={16} /> Use my answers
+              </button>
+            </div>
+          )}
           <div className="transcript-panel">
             <div>
               <label htmlFor="transcript">{ai ? 'Your words' : 'Your recording transcript'}</label>
