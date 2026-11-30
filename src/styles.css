@@ -315,6 +315,7 @@ button.icon-button,
 }
 .hero {
   display: grid;
+  background: #f8f7f2;
   grid-template-columns: 1.04fr 1fr;
   min-height: 620px;
   align-items: center;
@@ -613,9 +614,22 @@ button.icon-button,
 .trust-strip svg {
   color: #7a8b6f;
 }
+.trust-strip.landing-trust-strip {
+  margin: 0;
+  padding: 24px 6.25%;
+  background: #214e40;
+  color: #f4f7f0;
+  border-color: #214e40;
+}
+.landing-trust-strip svg {
+  color: #c6ddc9;
+}
 .how-section {
   padding: 64px 6.25% 60px;
   scroll-margin-top: 30px;
+  background: #e7eff3;
+  border-bottom: 1px solid #cedde5;
+  --line: #c4d5df;
 }
 .section-intro {
   display: flex;
@@ -629,7 +643,7 @@ button.icon-button,
 }
 .section-intro > p {
   font-size: 14px;
-  color: #818578;
+  color: #526471;
   margin: 0;
 }
 .steps-grid {
@@ -647,7 +661,7 @@ button.icon-button,
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #7c8972;
+  color: #476675;
 }
 .step-top > span {
   font: italic 21px var(--serif);
@@ -660,7 +674,7 @@ button.icon-button,
 }
 .how-step p {
   font-size: 14px;
-  color: #797e70;
+  color: #526471;
   max-width: 240px;
   line-height: 1.8;
   margin: 0;
@@ -668,13 +682,13 @@ button.icon-button,
 .accessibility-note {
   text-align: center;
   padding: 54px 20px 62px;
-  background: #eef0e8;
+  background: #f1dfd0;
   position: relative;
-  border-top: 1px solid #e6e8de;
+  border-top: 1px solid #e3c9b4;
 }
 .quote-mark {
   font: 60px/30px var(--serif);
-  color: #829776;
+  color: #795c46;
 }
 .accessibility-note h2 {
   font-size: 37px;
@@ -686,7 +700,7 @@ button.icon-button,
 }
 .accessibility-note p {
   font-size: 14px;
-  color: #7a8172;
+  color: #655748;
   line-height: 1.9;
 }
 .accessibility-note .text-link {

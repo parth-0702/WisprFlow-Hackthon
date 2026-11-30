@@ -1,3 +1,4 @@
+import { LiquidMetalButton } from './LiquidMetalButton';
 import { ChevronDown, Feather, FileText, LoaderCircle, ShieldCheck, Volume2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { Dispatch, SetStateAction } from 'react';
@@ -183,9 +184,13 @@ export function VoiceStudio({
           {answeredQuestions && !questions.length && (
             <div className="answers-ready" role="status">
               <p>{t.captured}</p>
-              <button className="button primary" disabled={busy} onClick={() => void prepare()}>
+              <LiquidMetalButton
+                className="button primary"
+                disabled={busy}
+                onClick={() => void prepare()}
+              >
                 <Feather size={16} /> {t.useAnswers}
-              </button>
+              </LiquidMetalButton>
             </div>
           )}
           <div className="transcript-panel">
@@ -242,7 +247,7 @@ export function VoiceStudio({
                 ? 'Audio is sent to ElevenLabs for transcription.'
                 : 'Browser speech may use your browser provider’s servers.'}
             </span>
-            <button
+            <LiquidMetalButton
               className="button primary"
               disabled={busy || (!transcript.trim() && !facts.purpose.trim())}
               onClick={() => void prepare()}
@@ -256,7 +261,7 @@ export function VoiceStudio({
                   <Feather size={17} /> {t.prepare}
                 </>
               )}
-            </button>
+            </LiquidMetalButton>
           </div>
         </div>
       </div>

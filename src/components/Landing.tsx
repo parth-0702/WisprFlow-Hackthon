@@ -19,7 +19,7 @@ export function Landing({
   const reveal = { hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } };
   return (
     <>
-      <section className="hero">
+      <section className="hero" aria-labelledby="landing-title">
         <motion.div
           className="hero-copy"
           initial="hidden"
@@ -29,7 +29,7 @@ export function Landing({
           <motion.div className="eyebrow" variants={reveal}>
             <span className="small-rule" /> {t.heroEyebrow}
           </motion.div>
-          <motion.h1 variants={reveal} transition={{ type: 'spring', stiffness: 120, damping: 22 }}>
+          <motion.h1 id="landing-title" variants={reveal} transition={{ type: 'spring', stiffness: 120, damping: 22 }}>
             {t.heroFirst}
             <br />
             <em>{t.heroSecond}</em>
@@ -150,7 +150,7 @@ export function Landing({
           </span>
         </motion.div>
       </section>
-      <div className="trust-strip">
+      <div className="trust-strip landing-trust-strip">
         <span>YOUR THOUGHTS. THE RIGHT WORDS.</span>
         <div>
           <Globe2 size={16} />
@@ -165,7 +165,7 @@ export function Landing({
           <span>{copy.exports}</span>
         </div>
       </div>
-      <section className="how-section" id="how-it-works">
+      <section className="how-section" id="how-it-works" aria-labelledby="how-title">
         <motion.div
           className="section-intro"
           initial={{ opacity: 0, y: 18 }}
@@ -175,7 +175,7 @@ export function Landing({
         >
           <div>
             <span className="eyebrow">{copy.eyebrow}</span>
-            <h2>{copy.title}</h2>
+            <h2 id="how-title">{copy.title}</h2>
           </div>
           <p>{copy.intro}</p>
         </motion.div>
@@ -226,13 +226,14 @@ export function Landing({
       </section>
       <motion.section
         className="accessibility-note"
+        aria-labelledby="accessibility-title"
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.6 }}
       >
         <span className="quote-mark">“</span>
-        <h2>
+        <h2 id="accessibility-title">
           {copy.accessFirst}
           <br />
           <em>{copy.accessSecond}</em>

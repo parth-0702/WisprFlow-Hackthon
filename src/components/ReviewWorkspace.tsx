@@ -1,3 +1,4 @@
+import { LiquidMetalButton } from './LiquidMetalButton';
 import {
   Check,
   Copy,
@@ -141,9 +142,13 @@ export function ReviewWorkspace({
           {letter.missingFields.length > 0 && (
             <div className="placeholder-note">{t.placeholders}</div>
           )}
-          <button className="button primary" onClick={() => void exportFile('pdf')} disabled={busy}>
+          <LiquidMetalButton
+            className="button primary"
+            onClick={() => void exportFile('pdf')}
+            disabled={busy}
+          >
             <Download size={17} /> {t.pdf}
-          </button>
+          </LiquidMetalButton>
           <button
             className="button secondary"
             onClick={() => void exportFile('docx')}
@@ -242,9 +247,9 @@ export function ReviewWorkspace({
               </label>
             ))}
           </div>
-          <button className="button primary" onClick={() => setEdit(false)}>
+          <LiquidMetalButton className="button primary" onClick={() => setEdit(false)}>
             {t.save}
-          </button>
+          </LiquidMetalButton>
         </section>
       )}
       {voiceEdit && (
@@ -270,19 +275,23 @@ export function ReviewWorkspace({
             onChange={(e) => setInstruction(e.target.value)}
             placeholder={t.changeVoice}
           />
-          <button
+          <LiquidMetalButton
             className="button primary"
             disabled={!instruction.trim() || busy}
             onClick={() => void prepare(true, instruction)}
           >
             {busy ? t.revising : t.apply}
-          </button>
+          </LiquidMetalButton>
         </section>
       )}
       <div className="mobile-document-actions" aria-label="Document downloads">
-        <button className="button primary" disabled={busy} onClick={() => void exportFile('pdf')}>
+        <LiquidMetalButton
+          className="button primary"
+          disabled={busy}
+          onClick={() => void exportFile('pdf')}
+        >
           <Download size={17} /> {t.pdf}
-        </button>
+        </LiquidMetalButton>
         <button
           className="button secondary"
           disabled={busy}

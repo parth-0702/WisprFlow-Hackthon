@@ -8,6 +8,7 @@ import {
   letterSchema,
   letterText,
   recipientBlock,
+  questionTranslations,
 } from '../shared/letter.ts';
 
 test('letter starts with the date, followed by To, designation, name and institution', () => {
@@ -69,6 +70,30 @@ test('missing facts remain visible placeholders and cause follow-up questions', 
   assert.equal(l.followUpQuestions.length, 3);
   assert.match(l.signatureName, /\[/);
   assert.doesNotMatch(letterText(l), /Example College/);
+});
+
+test('leave and resignation require timing and ask for duration and both exact dates', () => {
+  for (const category of ['leave', 'resignation'] as const) {
+    for (const language of ['en', 'hi', 'gu'] as const) {
+      const facts = {
+        ...emptyFacts,
+        senderName: 'Test Citizen',
+        recipient: 'The Manager',
+        purpose: 'Time away for personal reasons.',
+      };
+      const letter = buildLocalLetter(category, language, facts);
+      assert.deepEqual(letter.missingFields, ['dates']);
+      assert.deepEqual(letter.followUpQuestions, [questionTranslations[language].dates]);
+      assert.match(letter.bodyParagraphs.join('\n'), /\[/);
+      const complete = buildLocalLetter(category, language, {
+        ...facts,
+        dates: '3 days, from 1 December 2026 to 3 December 2026',
+      });
+      assert.deepEqual(complete.missingFields, []);
+      assert.match(letterText(complete), /3 days, from 1 December 2026 to 3 December 2026/);
+    }
+  }
+  assert.match(questionTranslations.en.dates, /duration.*exact start and end dates.*year/);
 });
 test('local templates preserve regional text and do not invent facts', () => {
   const facts = {
@@ -160,6 +185,11 @@ test('provider boundary validates output and handles quota, network and format e
       const r = await post();
       assert.equal(r.status, 200);
       assert.ok(letterSchema.safeParse(await r.json()).success);
+      assert.match(providerPrompt, /ALL essential information/);
+      assert.match(providerPrompt, /duration AND the exact starting date AND ending date/);
+      assert.match(providerPrompt, /duration alone or only one endpoint is incomplete/);
+      assert.match(providerPrompt, /without repeating details already confirmed/);
+      assert.match(providerPrompt, /conflict between duration and endpoints/);
     });
     await t.test('invalid provider JSON is rejected', async () => {
       upstream = () =>

@@ -1,3 +1,4 @@
+import { LiquidMetalButton } from './LiquidMetalButton';
 import {
   Check,
   DoorOpen,
@@ -73,9 +74,9 @@ export function LetterSelection({
         <p>
           <Mic size={15} /> {t.something}
         </p>
-        <button className="button primary" disabled={!category} onClick={onContinue}>
+        <LiquidMetalButton className="button primary" disabled={!category} onClick={onContinue}>
           {t.continue}
-        </button>
+        </LiquidMetalButton>
       </div>
     </section>
   );

@@ -1,3 +1,4 @@
+import { LiquidMetalButton } from './LiquidMetalButton';
 import { LoaderCircle, Mic, Plus, Square, Volume2, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
@@ -129,13 +130,13 @@ export function Recorder({
             onChange={(event) => setTypedAnswer(event.target.value)}
             placeholder={t.answerPlaceholder}
           />
-          <button
+          <LiquidMetalButton
             className="button primary"
             disabled={!typedAnswer.trim() || disabled}
             type="submit"
           >
             {t.saveAnswer}
-          </button>
+          </LiquidMetalButton>
         </form>
       )}
       <div className="voice-caption" role="status" aria-live="polite">
@@ -154,7 +155,7 @@ export function Recorder({
         >
           <X size={18} />
         </button>
-        <button
+        <LiquidMetalButton
           className={`mic-button ${r.active ? 'active' : ''}`}
           disabled={busy || disabled}
           aria-pressed={r.active}
@@ -179,16 +180,16 @@ export function Recorder({
               )}
             </motion.span>
           </AnimatePresence>
-        </button>
+        </LiquidMetalButton>
         <span className="timer">
           {String(Math.floor(r.seconds / 60)).padStart(2, '0')}:
           {String(r.seconds % 60).padStart(2, '0')}
         </span>
       </div>
       {question && r.active && (
-        <button className="button primary finish-answer" onClick={r.stop}>
+        <LiquidMetalButton className="button primary finish-answer" onClick={r.stop}>
           <Square size={14} fill="currentColor" /> {t.finishAnswer}
-        </button>
+        </LiquidMetalButton>
       )}
       <p className="record-hint">
         {phase === 'speaking' ? (

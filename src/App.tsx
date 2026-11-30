@@ -1,3 +1,4 @@
+import { LiquidMetalButton } from './components/LiquidMetalButton';
 import {
   Check,
   ChevronDown,
@@ -318,9 +319,9 @@ export default function App() {
               <ChevronDown size={12} />
             </label>
             {view === 'home' ? (
-              <button className="button header-cta" onClick={() => navigate('select')}>
+              <LiquidMetalButton className="button header-cta" onClick={() => navigate('select')}>
                 {t.create} <Feather size={15} />
-              </button>
+              </LiquidMetalButton>
             ) : (
               <button
                 className="clear-button"
@@ -576,9 +577,9 @@ export default function App() {
                 Gemini. Their data and retention policies apply. Only record information you’re
                 comfortable sharing.
               </p>
-              <button className="button primary" onClick={() => setPrivacy(false)}>
+              <LiquidMetalButton className="button primary" onClick={() => setPrivacy(false)}>
                 Understood
-              </button>
+              </LiquidMetalButton>
             </section>
           </div>
         )}

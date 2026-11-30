@@ -89,7 +89,7 @@ export const emptyFacts: Facts = {
 export const factQuestions: Record<keyof Facts, string> = {
   purpose: 'What would you like to say? Include the reason and any action you need.',
   recipient: 'Who is the letter for? Include their title and organisation.',
-  dates: 'Are there important dates or a notice period?',
+  dates: 'What is the duration (number of days, hours or notice period), and what are the exact start and end dates, including the year? For a single-day event, give that date; if no dates apply, say so.',
   senderName: 'What is your full name?',
   senderDetails: 'What details should appear below your name?',
 };
@@ -98,14 +98,14 @@ export const questionTranslations: Record<Language, Record<keyof Facts, string>>
   hi: {
     purpose: 'आप पत्र में क्या कहना चाहते हैं? कारण और अपना अनुरोध बताइए।',
     recipient: 'पत्र किसके लिए है? उनका पद और संस्था का नाम बताइए।',
-    dates: 'क्या कोई महत्वपूर्ण तिथि या सूचना अवधि है?',
+    dates: 'अवधि (कितने दिन, घंटे या सूचना अवधि) और शुरू तथा समाप्त होने की सटीक तारीखें, वर्ष सहित, क्या हैं? एक दिन के कार्यक्रम के लिए उसी दिन की तारीख बताइए। यदि तारीखें लागू नहीं हैं, तो बताइए।',
     senderName: 'आपका पूरा नाम क्या है?',
     senderDetails: 'आपके नाम के नीचे कौन सी जानकारी लिखनी चाहिए?',
   },
   gu: {
     purpose: 'તમે પત્રમાં શું કહેવા માંગો છો? કારણ અને તમારી વિનંતી જણાવો.',
     recipient: 'પત્ર કોના માટે છે? તેમનો હોદ્દો અને સંસ્થાનું નામ જણાવો.',
-    dates: 'શું કોઈ મહત્વની તારીખ કે નોટિસનો સમયગાળો છે?',
+    dates: 'સમયગાળો (કેટલા દિવસ, કલાક કે નોટિસનો સમયગાળો) અને શરૂઆત તથા અંતની ચોક્કસ તારીખો, વર્ષ સહિત, શું છે? એક દિવસના કાર્યક્રમ માટે તે તારીખ જણાવો. જો તારીખો લાગુ ન પડતી હોય, તો જણાવો.',
     senderName: 'તમારું પૂરું નામ શું છે?',
     senderDetails: 'તમારા નામ નીચે કઈ વિગતો લખવી જોઈએ?',
   },
@@ -208,7 +208,9 @@ const templates = {
 export function buildLocalLetter(category: Category, language: Language, facts: Facts): Letter {
   const t = templates[language],
     index = categories.findIndex((c) => c.id === category);
-  const missingFields = (['senderName', 'recipient', 'purpose'] as const).filter(
+  const requiredFields: (keyof Facts)[] = ['senderName', 'recipient', 'purpose'];
+  if (category === 'leave' || category === 'resignation') requiredFields.push('dates');
+  const missingFields = requiredFields.filter(
     (k) => !facts[k].trim(),
   );
   return letterSchema.parse({
@@ -229,7 +231,9 @@ export function buildLocalLetter(category: Category, language: Language, facts: 
     bodyParagraphs: [
       t.intro[index],
       `${t.detail}\n${facts.purpose || t.purpose}`,
-      ...(facts.dates ? [`${t.date}: ${facts.dates}`] : []),
+      ...(facts.dates || missingFields.includes('dates')
+        ? [`${t.date}: ${facts.dates || t.dates}`]
+        : []),
       t.end,
     ],
     closing: t.closing,
