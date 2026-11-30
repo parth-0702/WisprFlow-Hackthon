@@ -74,3 +74,11 @@ These are integration-boundary tests, not evidence of successful live provider r
 - Drafts do not survive reload. No database, authentication or analytics is used.
 - Browser speech recognition may require network access and is not supported by every browser. Manual input is always available.
 - Provider keys enable publicly callable endpoints. Apply hosting-level rate limits and spending caps before exposing funded keys beyond a controlled prototype.
+
+### 30 November 2026 — landing preview and revision crash
+- Reproduced Apply Changes blanking the React root: the global ripple portal targeted a button whose text changed during loading, causing removeChild/NotFoundError.
+- Moved ripple rendering to a separate clipped body overlay. Button content changes and unmounts no longer remove portal children.
+- Put the sample letter, spoken example and caption in normal document flow; removed overlapping decorative waveform and ready badge.
+- Browser verified at 398px and 1280px: sample letter and spoken card do not intersect, and no horizontal page overflow.
+- Real provider regression: generated a permission letter, revised event date from 2 to 5 December 2026 through the voice-edit panel's transcript field, confirmed review remained visible, then Undo restored 2 December. No new React errors. Physical microphone input was not tested (browser access denied).
+- Full test suite: 33 passed.

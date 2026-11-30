@@ -2856,3 +2856,73 @@ textarea:focus {
     padding: 13px 14px;
   }
 }
+.button-ripple-surface {
+  position: fixed;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.hero-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  height: auto;
+  width: 100%;
+  max-width: 400px;
+  margin: 12px 0;
+  padding: 12px 24px;
+  justify-self: center;
+}
+.hero-art .art-label,
+.hero-art .sample-paper,
+.hero-art .voice-example,
+.hero-art .transformation,
+.hero-art .example-disclaimer {
+  position: relative;
+  inset: auto;
+}
+.hero-art .art-label {
+  font-size: 8px;
+  line-height: 1.6;
+  text-align: center;
+}
+.hero-art .sample-paper {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 300px;
+  min-height: 0;
+  padding: 24px;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.hero-art .sample-paper p {
+  margin: 0 0 10px;
+}
+.hero-art .sample-paper p:last-of-type {
+  margin-bottom: 0;
+}
+.hero-art .voice-example {
+  width: 100%;
+  max-width: 320px;
+  padding: 16px;
+  text-align: left;
+}
+.hero-art .voice-example p {
+  font-size: 16px;
+}
+.hero-art .transformation {
+  transform: none;
+  font-size: 10px;
+}
+.hero-art .example-disclaimer {
+  text-align: center;
+  font-size: 9px;
+  line-height: 1.5;
+}
+@media (max-width: 800px) {
+  .hero-art {
+    padding-inline: 12px;
+  }
+}

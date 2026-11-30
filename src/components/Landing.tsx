@@ -1,15 +1,7 @@
-import {
-  Check,
-  CornerDownRight,
-  Feather,
-  FileText,
-  Globe2,
-  Mic,
-  Play,
-  ShieldCheck,
-} from 'lucide-react';
+import { LiquidMetalButton } from './LiquidMetalButton';
+import { CornerDownRight, Feather, FileText, Globe2, Mic, Play, ShieldCheck } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { homeContent, useLanguage } from '../i18n';
 export function Landing({
   onStart,
@@ -46,9 +38,9 @@ export function Landing({
             {t.heroDescription}
           </motion.p>
           <motion.div className="hero-actions" variants={reveal}>
-            <button className="button primary" onClick={onStart}>
+            <LiquidMetalButton className="button primary" onClick={onStart}>
               <Mic size={18} /> {t.heroCreate}
-            </button>
+            </LiquidMetalButton>
             <a className="text-link" href="#how-it-works">
               <span className="play-circle">
                 <Play size={10} fill="currentColor" />
@@ -82,7 +74,7 @@ export function Landing({
             key={demo}
             className="sample-paper"
             initial={{ opacity: 0, y: 30, rotate: 0 }}
-            animate={{ opacity: 1, y: 0, rotate: 5 }}
+            animate={{ opacity: 1, y: 0, rotate: 2 }}
             transition={{
               type: 'spring',
               stiffness: 95,
@@ -119,26 +111,13 @@ export function Landing({
             </p>
             <div className="paper-fold" />
           </motion.div>
-          <div className="hero-waveform" key={`wave-${demo}`} aria-hidden="true">
-            {Array.from({ length: 35 }, (_, i) => (
-              <span
-                key={i}
-                style={
-                  {
-                    height: 5 + Math.sin(i * 1.7) ** 2 * (34 - Math.abs(17 - i) * 1.6),
-                    animationDelay: `${(demo ? 0 : delay + 0.2) + i * 0.025}s`,
-                  } as CSSProperties
-                }
-              />
-            ))}
-          </div>
           <motion.button
             className="voice-example"
             onClick={() => setDemo((d) => d + 1)}
             aria-label="Replay the illustrative voice-to-letter transformation"
-            initial={{ opacity: 0, y: 15, rotate: -7 }}
-            animate={{ opacity: 1, y: 0, rotate: -4 }}
-            whileHover={{ y: -5, rotate: -2 }}
+            initial={{ opacity: 0, y: 15, rotate: 0 }}
+            animate={{ opacity: 1, y: 0, rotate: 0 }}
+            whileHover={{ y: -5, rotate: 0 }}
             whileTap={{ scale: 0.97 }}
             transition={{
               type: 'spring',
@@ -166,23 +145,6 @@ export function Landing({
             <Feather size={16} />
             <span>Thoughtfully put into words</span>
           </div>
-          <motion.div
-            className="ready-badge"
-            key={`ready-${demo}`}
-            initial={{ opacity: 0, scale: 0.85, y: 12, rotate: -3 }}
-            animate={{ opacity: 1, scale: 1, y: 0, rotate: -3 }}
-            transition={{
-              type: 'spring',
-              stiffness: 250,
-              damping: 19,
-              delay: reducedMotion ? 0 : demo ? 0.9 : delay + 0.95,
-            }}
-          >
-            <span>
-              <Check size={12} />
-            </span>{' '}
-            A letter, ready for the world.
-          </motion.div>
           <span className="example-disclaimer">
             Illustrative example · your letter uses your details
           </span>
